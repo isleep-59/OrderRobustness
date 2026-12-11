@@ -1,0 +1,2 @@
+extends: base_deit_tiny.yaml
+model_name: deit_small_patch16_224

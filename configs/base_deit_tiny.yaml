@@ -1,0 +1,14 @@
+model_name: deit_tiny_patch16_224
+pretrained: true
+eval_batch_size: 64
+image_size: 224
+patch_size: 16
+K: 8
+Q: 2000
+problem: A
+regime: global
+solver: sparse_memetic_ga
+seed: 42
+dataset_path: ./datasets/imagenet/imagenet_1k/val
+bbox_dir: ./datasets/bboxes
+output_base_dir: ./results

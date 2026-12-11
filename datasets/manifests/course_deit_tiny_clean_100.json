@@ -1,0 +1,1527 @@
+{
+  "meta": {
+    "models": [
+      "deit_tiny_patch16_224"
+    ],
+    "pretrained": true,
+    "seed": 42,
+    "bbox_dir": null,
+    "min_fg_ratio": 0.2,
+    "transforms": {
+      "deit_tiny_patch16_224": "Compose(\n    Resize(size=248, interpolation=bicubic, max_size=None, antialias=True)\n    CenterCrop(size=(224, 224))\n    MaybeToTensor()\n    Normalize(mean=tensor([0.4850, 0.4560, 0.4060]), std=tensor([0.2290, 0.2240, 0.2250]))\n)"
+    },
+    "patch_sizes": {
+      "deit_tiny_patch16_224": 16
+    },
+    "dataset_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val",
+    "image_size": 224,
+    "patch_size": 16,
+    "num_samples": 100,
+    "requested_samples": 100,
+    "examined_samples": 159,
+    "sampling": "seeded round-robin over accepted classes",
+    "bbox_required": false
+  },
+  "samples": [
+    {
+      "image_id": "n09428293/s0048947.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n09428293/s0048947.jpg",
+      "synset": "n09428293",
+      "true_label": 978,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 978
+      }
+    },
+    {
+      "image_id": "n07697313/s0046670.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n07697313/s0046670.jpg",
+      "synset": "n07697313",
+      "true_label": 933,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 933
+      }
+    },
+    {
+      "image_id": "n04442312/s0042988.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04442312/s0042988.jpg",
+      "synset": "n04442312",
+      "true_label": 859,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 859
+      }
+    },
+    {
+      "image_id": "n06359193/s0045831.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n06359193/s0045831.jpg",
+      "synset": "n06359193",
+      "true_label": 916,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 916
+      }
+    },
+    {
+      "image_id": "n02002556/s0006366.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02002556/s0006366.jpg",
+      "synset": "n02002556",
+      "true_label": 127,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 127
+      }
+    },
+    {
+      "image_id": "n03594734/s0030444.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03594734/s0030444.jpg",
+      "synset": "n03594734",
+      "true_label": 608,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 608
+      }
+    },
+    {
+      "image_id": "n04428191/s0042830.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04428191/s0042830.jpg",
+      "synset": "n04428191",
+      "true_label": 856,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 856
+      }
+    },
+    {
+      "image_id": "n02112137/s0013021.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02112137/s0013021.jpg",
+      "synset": "n02112137",
+      "true_label": 260,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 260
+      }
+    },
+    {
+      "image_id": "n02066245/s0007364.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02066245/s0007364.jpg",
+      "synset": "n02066245",
+      "true_label": 147,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 147
+      }
+    },
+    {
+      "image_id": "n04264628/s0040502.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04264628/s0040502.jpg",
+      "synset": "n04264628",
+      "true_label": 810,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 810
+      }
+    },
+    {
+      "image_id": "n03706229/s0031789.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03706229/s0031789.jpg",
+      "synset": "n03706229",
+      "true_label": 635,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 635
+      }
+    },
+    {
+      "image_id": "n09246464/s0048614.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n09246464/s0048614.jpg",
+      "synset": "n09246464",
+      "true_label": 972,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 972
+      }
+    },
+    {
+      "image_id": "n03494278/s0029665.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03494278/s0029665.jpg",
+      "synset": "n03494278",
+      "true_label": 593,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 593
+      }
+    },
+    {
+      "image_id": "n13040303/s0049740.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n13040303/s0049740.jpg",
+      "synset": "n13040303",
+      "true_label": 994,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 994
+      }
+    },
+    {
+      "image_id": "n02124075/s0014255.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02124075/s0014255.jpg",
+      "synset": "n02124075",
+      "true_label": 285,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 285
+      }
+    },
+    {
+      "image_id": "n03344393/s0027701.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03344393/s0027701.jpg",
+      "synset": "n03344393",
+      "true_label": 554,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 554
+      }
+    },
+    {
+      "image_id": "n02927161/s0023371.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02927161/s0023371.jpg",
+      "synset": "n02927161",
+      "true_label": 467,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 467
+      }
+    },
+    {
+      "image_id": "n02117135/s0013820.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02117135/s0013820.jpg",
+      "synset": "n02117135",
+      "true_label": 276,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 276
+      }
+    },
+    {
+      "image_id": "n01729977/s0002786.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01729977/s0002786.jpg",
+      "synset": "n01729977",
+      "true_label": 55,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 55
+      }
+    },
+    {
+      "image_id": "n01742172/s0003064.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01742172/s0003064.jpg",
+      "synset": "n01742172",
+      "true_label": 61,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 61
+      }
+    },
+    {
+      "image_id": "n04366367/s0041987.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04366367/s0041987.jpg",
+      "synset": "n04366367",
+      "true_label": 839,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 839
+      }
+    },
+    {
+      "image_id": "n02793495/s0021255.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02793495/s0021255.jpg",
+      "synset": "n02793495",
+      "true_label": 425,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 425
+      }
+    },
+    {
+      "image_id": "n01797886/s0004108.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01797886/s0004108.jpg",
+      "synset": "n01797886",
+      "true_label": 82,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 82
+      }
+    },
+    {
+      "image_id": "n03642806/s0031026.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03642806/s0031026.jpg",
+      "synset": "n03642806",
+      "true_label": 620,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 620
+      }
+    },
+    {
+      "image_id": "n04192698/s0039365.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04192698/s0039365.jpg",
+      "synset": "n04192698",
+      "true_label": 787,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 787
+      }
+    },
+    {
+      "image_id": "n01484850/s0000122.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01484850/s0000122.jpg",
+      "synset": "n01484850",
+      "true_label": 2,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 2
+      }
+    },
+    {
+      "image_id": "n04040759/s0037699.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04040759/s0037699.jpg",
+      "synset": "n04040759",
+      "true_label": 753,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 753
+      }
+    },
+    {
+      "image_id": "n01514668/s0000352.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01514668/s0000352.jpg",
+      "synset": "n01514668",
+      "true_label": 7,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 7
+      }
+    },
+    {
+      "image_id": "n04584207/s0045188.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04584207/s0045188.jpg",
+      "synset": "n04584207",
+      "true_label": 903,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 903
+      }
+    },
+    {
+      "image_id": "n03666591/s0031314.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03666591/s0031314.jpg",
+      "synset": "n03666591",
+      "true_label": 626,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 626
+      }
+    },
+    {
+      "image_id": "n01704323/s0002550.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01704323/s0002550.jpg",
+      "synset": "n01704323",
+      "true_label": 51,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 51
+      }
+    },
+    {
+      "image_id": "n03355925/s0027873.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03355925/s0027873.jpg",
+      "synset": "n03355925",
+      "true_label": 557,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 557
+      }
+    },
+    {
+      "image_id": "n02219486/s0015540.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02219486/s0015540.jpg",
+      "synset": "n02219486",
+      "true_label": 310,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 310
+      }
+    },
+    {
+      "image_id": "n01860187/s0005043.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01860187/s0005043.jpg",
+      "synset": "n01860187",
+      "true_label": 100,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 100
+      }
+    },
+    {
+      "image_id": "n04392985/s0042441.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04392985/s0042441.jpg",
+      "synset": "n04392985",
+      "true_label": 848,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 848
+      }
+    },
+    {
+      "image_id": "n07248320/s0046083.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n07248320/s0046083.jpg",
+      "synset": "n07248320",
+      "true_label": 921,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 921
+      }
+    },
+    {
+      "image_id": "n01692333/s0002267.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01692333/s0002267.jpg",
+      "synset": "n01692333",
+      "true_label": 45,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 45
+      }
+    },
+    {
+      "image_id": "n09399592/s0048820.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n09399592/s0048820.jpg",
+      "synset": "n09399592",
+      "true_label": 976,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 976
+      }
+    },
+    {
+      "image_id": "n02017213/s0006806.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02017213/s0006806.jpg",
+      "synset": "n02017213",
+      "true_label": 136,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 136
+      }
+    },
+    {
+      "image_id": "n02002724/s0006419.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02002724/s0006419.jpg",
+      "synset": "n02002724",
+      "true_label": 128,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 128
+      }
+    },
+    {
+      "image_id": "n03584254/s0030279.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03584254/s0030279.jpg",
+      "synset": "n03584254",
+      "true_label": 605,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 605
+      }
+    },
+    {
+      "image_id": "n07720875/s0047274.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n07720875/s0047274.jpg",
+      "synset": "n07720875",
+      "true_label": 945,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 945
+      }
+    },
+    {
+      "image_id": "n04131690/s0038669.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04131690/s0038669.jpg",
+      "synset": "n04131690",
+      "true_label": 773,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 773
+      }
+    },
+    {
+      "image_id": "n07717410/s0047075.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n07717410/s0047075.jpg",
+      "synset": "n07717410",
+      "true_label": 941,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 941
+      }
+    },
+    {
+      "image_id": "n03602883/s0030662.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03602883/s0030662.jpg",
+      "synset": "n03602883",
+      "true_label": 613,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 613
+      }
+    },
+    {
+      "image_id": "n01855032/s0004908.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01855032/s0004908.jpg",
+      "synset": "n01855032",
+      "true_label": 98,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 98
+      }
+    },
+    {
+      "image_id": "n04067472/s0037918.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04067472/s0037918.jpg",
+      "synset": "n04067472",
+      "true_label": 758,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 758
+      }
+    },
+    {
+      "image_id": "n03496892/s0029788.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03496892/s0029788.jpg",
+      "synset": "n03496892",
+      "true_label": 595,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 595
+      }
+    },
+    {
+      "image_id": "n02948072/s0023545.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02948072/s0023545.jpg",
+      "synset": "n02948072",
+      "true_label": 470,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 470
+      }
+    },
+    {
+      "image_id": "n01629819/s0001256.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01629819/s0001256.jpg",
+      "synset": "n01629819",
+      "true_label": 25,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 25
+      }
+    },
+    {
+      "image_id": "n03124043/s0025728.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03124043/s0025728.jpg",
+      "synset": "n03124043",
+      "true_label": 514,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 514
+      }
+    },
+    {
+      "image_id": "n02107683/s0011998.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02107683/s0011998.jpg",
+      "synset": "n02107683",
+      "true_label": 239,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 239
+      }
+    },
+    {
+      "image_id": "n09472597/s0049029.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n09472597/s0049029.jpg",
+      "synset": "n09472597",
+      "true_label": 980,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 980
+      }
+    },
+    {
+      "image_id": "n03658185/s0031184.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03658185/s0031184.jpg",
+      "synset": "n03658185",
+      "true_label": 623,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 623
+      }
+    },
+    {
+      "image_id": "n02110627/s0012619.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02110627/s0012619.jpg",
+      "synset": "n02110627",
+      "true_label": 252,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 252
+      }
+    },
+    {
+      "image_id": "n03777754/s0033148.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03777754/s0033148.jpg",
+      "synset": "n03777754",
+      "true_label": 662,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 662
+      }
+    },
+    {
+      "image_id": "n02091032/s0008551.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02091032/s0008551.jpg",
+      "synset": "n02091032",
+      "true_label": 171,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 171
+      }
+    },
+    {
+      "image_id": "n02704792/s0020447.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02704792/s0020447.jpg",
+      "synset": "n02704792",
+      "true_label": 408,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 408
+      }
+    },
+    {
+      "image_id": "n13037406/s0049670.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n13037406/s0049670.jpg",
+      "synset": "n13037406",
+      "true_label": 993,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 993
+      }
+    },
+    {
+      "image_id": "n03492542/s0029627.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03492542/s0029627.jpg",
+      "synset": "n03492542",
+      "true_label": 592,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 592
+      }
+    },
+    {
+      "image_id": "n03888257/s0035059.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03888257/s0035059.jpg",
+      "synset": "n03888257",
+      "true_label": 701,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 701
+      }
+    },
+    {
+      "image_id": "n02795169/s0021375.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02795169/s0021375.jpg",
+      "synset": "n02795169",
+      "true_label": 427,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 427
+      }
+    },
+    {
+      "image_id": "n02883205/s0022853.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02883205/s0022853.jpg",
+      "synset": "n02883205",
+      "true_label": 457,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 457
+      }
+    },
+    {
+      "image_id": "n02871525/s0022708.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02871525/s0022708.jpg",
+      "synset": "n02871525",
+      "true_label": 454,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 454
+      }
+    },
+    {
+      "image_id": "n02085620/s0007555.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02085620/s0007555.jpg",
+      "synset": "n02085620",
+      "true_label": 151,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 151
+      }
+    },
+    {
+      "image_id": "n04049303/s0037835.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04049303/s0037835.jpg",
+      "synset": "n04049303",
+      "true_label": 756,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 756
+      }
+    },
+    {
+      "image_id": "n02110185/s0012523.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02110185/s0012523.jpg",
+      "synset": "n02110185",
+      "true_label": 250,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 250
+      }
+    },
+    {
+      "image_id": "n04589890/s0045230.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04589890/s0045230.jpg",
+      "synset": "n04589890",
+      "true_label": 904,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 904
+      }
+    },
+    {
+      "image_id": "n02280649/s0016210.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02280649/s0016210.jpg",
+      "synset": "n02280649",
+      "true_label": 324,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 324
+      }
+    },
+    {
+      "image_id": "n02817516/s0021980.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02817516/s0021980.jpg",
+      "synset": "n02817516",
+      "true_label": 439,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 439
+      }
+    },
+    {
+      "image_id": "n03759954/s0032520.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03759954/s0032520.jpg",
+      "synset": "n03759954",
+      "true_label": 650,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 650
+      }
+    },
+    {
+      "image_id": "n02107574/s0011910.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02107574/s0011910.jpg",
+      "synset": "n02107574",
+      "true_label": 238,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 238
+      }
+    },
+    {
+      "image_id": "n03032252/s0024902.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03032252/s0024902.jpg",
+      "synset": "n03032252",
+      "true_label": 498,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 498
+      }
+    },
+    {
+      "image_id": "n04254777/s0040305.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04254777/s0040305.jpg",
+      "synset": "n04254777",
+      "true_label": 806,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 806
+      }
+    },
+    {
+      "image_id": "n03676483/s0031476.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03676483/s0031476.jpg",
+      "synset": "n03676483",
+      "true_label": 629,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 629
+      }
+    },
+    {
+      "image_id": "n02930766/s0023408.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02930766/s0023408.jpg",
+      "synset": "n02930766",
+      "true_label": 468,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 468
+      }
+    },
+    {
+      "image_id": "n02397096/s0017193.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02397096/s0017193.jpg",
+      "synset": "n02397096",
+      "true_label": 343,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 343
+      }
+    },
+    {
+      "image_id": "n03782006/s0033205.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03782006/s0033205.jpg",
+      "synset": "n03782006",
+      "true_label": 664,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 664
+      }
+    },
+    {
+      "image_id": "n03792782/s0033556.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03792782/s0033556.jpg",
+      "synset": "n03792782",
+      "true_label": 671,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 671
+      }
+    },
+    {
+      "image_id": "n03763968/s0032618.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03763968/s0032618.jpg",
+      "synset": "n03763968",
+      "true_label": 652,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 652
+      }
+    },
+    {
+      "image_id": "n02408429/s0017320.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02408429/s0017320.jpg",
+      "synset": "n02408429",
+      "true_label": 346,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 346
+      }
+    },
+    {
+      "image_id": "n02493793/s0019071.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02493793/s0019071.jpg",
+      "synset": "n02493793",
+      "true_label": 381,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 381
+      }
+    },
+    {
+      "image_id": "n03016953/s0024665.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03016953/s0024665.jpg",
+      "synset": "n03016953",
+      "true_label": 493,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 493
+      }
+    },
+    {
+      "image_id": "n03903868/s0035430.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03903868/s0035430.jpg",
+      "synset": "n03903868",
+      "true_label": 708,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 708
+      }
+    },
+    {
+      "image_id": "n03110669/s0025687.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03110669/s0025687.jpg",
+      "synset": "n03110669",
+      "true_label": 513,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 513
+      }
+    },
+    {
+      "image_id": "n03388183/s0028184.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03388183/s0028184.jpg",
+      "synset": "n03388183",
+      "true_label": 563,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 563
+      }
+    },
+    {
+      "image_id": "n04429376/s0042873.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04429376/s0042873.jpg",
+      "synset": "n04429376",
+      "true_label": 857,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 857
+      }
+    },
+    {
+      "image_id": "n04149813/s0039073.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04149813/s0039073.jpg",
+      "synset": "n04149813",
+      "true_label": 781,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 781
+      }
+    },
+    {
+      "image_id": "n02013706/s0006758.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02013706/s0006758.jpg",
+      "synset": "n02013706",
+      "true_label": 135,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 135
+      }
+    },
+    {
+      "image_id": "n02106166/s0011605.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02106166/s0011605.jpg",
+      "synset": "n02106166",
+      "true_label": 232,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 232
+      }
+    },
+    {
+      "image_id": "n07693725/s0046560.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n07693725/s0046560.jpg",
+      "synset": "n07693725",
+      "true_label": 931,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 931
+      }
+    },
+    {
+      "image_id": "n02794156/s0021341.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02794156/s0021341.jpg",
+      "synset": "n02794156",
+      "true_label": 426,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 426
+      }
+    },
+    {
+      "image_id": "n03776460/s0033013.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03776460/s0033013.jpg",
+      "synset": "n03776460",
+      "true_label": 660,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 660
+      }
+    },
+    {
+      "image_id": "n13044778/s0049770.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n13044778/s0049770.jpg",
+      "synset": "n13044778",
+      "true_label": 995,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 995
+      }
+    },
+    {
+      "image_id": "n01667778/s0001833.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01667778/s0001833.jpg",
+      "synset": "n01667778",
+      "true_label": 36,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 36
+      }
+    },
+    {
+      "image_id": "n03271574/s0027283.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n03271574/s0027283.jpg",
+      "synset": "n03271574",
+      "true_label": 545,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 545
+      }
+    },
+    {
+      "image_id": "n01955084/s0005827.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n01955084/s0005827.jpg",
+      "synset": "n01955084",
+      "true_label": 116,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 116
+      }
+    },
+    {
+      "image_id": "n02808304/s0021721.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02808304/s0021721.jpg",
+      "synset": "n02808304",
+      "true_label": 434,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 434
+      }
+    },
+    {
+      "image_id": "n02526121/s0019531.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n02526121/s0019531.jpg",
+      "synset": "n02526121",
+      "true_label": 390,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 390
+      }
+    },
+    {
+      "image_id": "n04037443/s0037560.jpg",
+      "image_path": "/data/nas-hdd/wangshijie/CorrectivePermutation/datasets/imagenet/imagenet_1k/val/n04037443/s0037560.jpg",
+      "synset": "n04037443",
+      "true_label": 751,
+      "fg_indices": null,
+      "bbox_available": false,
+      "bbox_patch_ratio": null,
+      "size_bucket": null,
+      "image_size": 224,
+      "patch_size": 16,
+      "clean_predictions": {
+        "deit_tiny_patch16_224": 751
+      }
+    }
+  ]
+}

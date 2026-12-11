@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+results
+results/
+outputs/
+datasets/*
+!datasets/manifests/
+*.npy
+*.pth
+*.pt
+.DS_Store

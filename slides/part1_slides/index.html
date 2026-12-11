@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>视觉模型空间鲁棒性探究 — Part 1 背景与数学建模</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="deck-viewport">
+    <div class="stage-holder" id="stageHolder">
+      <div class="deck-stage">
+
+        <!-- ==================== SLIDE 1: 封面 ==================== -->
+        <section class="slide cover-slide active" data-slide="0">
+          <div class="cover-topbar">
+            <div class="course-tag">CSE5025 · 组合优化课程项目汇报</div>
+            <div class="cover-top-pills">
+              <span class="meta-chip">模型：DeiT-T/16 ($N=196$ Patches)</span>
+              <span class="meta-chip">数据：ImageNet-1K</span>
+              <span class="meta-chip">黑盒预算：$Q = 2000$ 次推理/图</span>
+            </div>
+          </div>
+
+          <div class="cover-hero-grid">
+            <!-- Left: Title + Crystal-clear Research Question + 3 Key Highlights -->
+            <div class="cover-left-col">
+              <div>
+                <h1 class="cover-h1">视觉模型空间鲁棒性探究</h1>
+                <p class="cover-en-sub">Worst-Case Spatial Robustness via Bounded Patch Permutation Optimization</p>
+              </div>
+
+              <div class="rq-focus-card">
+                <div class="rq-badge">核心研究问题 · Research Question</div>
+                <p class="rq-intro">
+                  将模型<strong>原本识别正确</strong>的图片切成 $N=196$ 个拼图块，<strong>不修改任何像素</strong>，在有限推理次数 $Q$ 内：
+                </p>
+                <div class="rq-questions">
+                  <div class="rq-q-item">
+                    <span class="rq-q-num">问题 A</span>
+                    <span>最多只准调换 <strong>$K$ 个块</strong>的位置，如何搜出让模型彻底分错的<strong>最坏排列</strong>？</span>
+                  </div>
+                  <div class="rq-q-item rq-b">
+                    <span class="rq-q-num">问题 B</span>
+                    <span><strong>最少只需调换几个块（$k^*$）</strong>，就能让模型的分类结果发生逆转？</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cover-kpi-row">
+                <div class="cover-kpi">
+                  <div class="kpi-val">0 像素修改</div>
+                  <div class="kpi-lbl">保留原图全部块内容<br />仅改变空间排列位置</div>
+                </div>
+                <div class="cover-kpi accent-red">
+                  <div class="kpi-val">仅换 2 / 196 块</div>
+                  <div class="kpi-lbl">99% 画面原封不动<br />即可击穿高置信度识别</div>
+                </div>
+                <div class="cover-kpi accent-blue">
+                  <div class="kpi-val">$9.35 \times 10^{35}$</div>
+                  <div class="kpi-lbl">$K=16$ 时的可行排列数<br />需在 2000 次查询内求解</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: Real Visual Proof + Contrast Takeaways -->
+            <div class="cover-visual-card">
+              <div class="cover-vis-header">
+                <span>真实案例直观展示（ImageNet 验证集）</span>
+                <span class="vis-tag">仅 1 对块互换 ($k^*=2$)</span>
+              </div>
+
+              <div class="cover-pair">
+                <div class="cover-img-box">
+                  <div class="cover-img-wrap">
+                    <img src="assets/collie_clean_224.png" alt="原图" />
+                  </div>
+                  <span class="pred-pill ok">原图：Border collie · 75.1% ✓</span>
+                </div>
+
+                <div class="cover-arrow">
+                  <span>仅对调 2 块</span>
+                  <svg width="42" height="18" viewBox="0 0 42 18" fill="none">
+                    <path d="M2 9H36M36 9L29 2.5M36 9L29 15.5" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                  <span style="color:#64748b;font-weight:700;">99% 未动</span>
+                </div>
+
+                <div class="cover-img-box">
+                  <div class="cover-img-wrap bad">
+                    <img src="assets/collie_worst_k2_224.png" alt="仅对调2块" />
+                    <div class="patch-marker" style="top:calc(200%/14);left:calc(400%/14);"></div>
+                    <div class="patch-marker" style="top:calc(900%/14);left:calc(600%/14);"></div>
+                  </div>
+                  <span class="pred-pill err">重排：Appenzeller · 31.9% ✗</span>
+                </div>
+              </div>
+
+              <div class="cover-contrast-list">
+                <div class="contrast-row">
+                  <span class="c-tag cyan">随机打乱对照</span>
+                  <span>随机移动 16 个块，平均准确率仍达 <strong>94.2%</strong> —— 随机测试掩盖了脆弱性</span>
+                </div>
+                <div class="contrast-row">
+                  <span class="c-tag amber">涂灰遮挡对照</span>
+                  <span>把右侧这 2 个红框块直接涂灰抹除，仍以 <strong>71.2% 分对</strong> —— 纯属位置错配所致</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="roadmap-bar">
+            <div class="roadmap-item current">
+              <div class="roadmap-step">Part 01 · 组员 1（当前主讲）</div>
+              <div class="roadmap-name">研究背景、0-1 规划建模与复杂度</div>
+              <div class="roadmap-desc">ViT Token 机制 · 随机打乱误区 · 置换矩阵规划与 QAP 归约</div>
+            </div>
+            <div class="roadmap-item">
+              <div class="roadmap-step">Part 02 · 组员 2</div>
+              <div class="roadmap-name">单链局部搜索：模拟退火 (SA)</div>
+              <div class="roadmap-desc">保界稀疏三算子邻域设计与 Metropolis 退火降温跳出局部极值</div>
+            </div>
+            <div class="roadmap-item">
+              <div class="roadmap-step">Part 03 · 组员 3</div>
+              <div class="roadmap-name">种群演化：稀疏混合遗传算法</div>
+              <div class="roadmap-desc">不相交交换环无损交叉、局部剪枝精修与双路线多维实证对比</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 2: ViT Patch -> Token 分类动画 ==================== -->
+        <section class="slide" data-slide="1">
+          <div class="slide-top">
+            <span class="section-pill">01 问题背景 · 现代视觉模型输入机制</span>
+            <span class="page-num">02 / 07</span>
+          </div>
+          <h2 class="slide-title">为什么图像块顺序很重要？ViT 以 Patch 作为基本 Token 单位</h2>
+          <p class="slide-lead">
+            现代视觉模型大多基于 <strong>Transformer</strong> 构建。由于 Transformer 处理的基本数据单位是离散 <strong>Token</strong>，标准做法是将图片划分为一个个小 <strong>Patch</strong>，每个 Patch 作为一个 Token 送入模型完成分类。
+          </p>
+
+          <div class="slide-body">
+            <div class="anim-toolbar">
+              <div class="step-tabs" id="vitStepTabs">
+                <button class="step-tab active">① 原始图像输入</button>
+                <button class="step-tab">② 划分为不重叠小 Patch</button>
+                <button class="step-tab">③ 展平为 Token 序列 (+位置编码)</button>
+                <button class="step-tab">④ ViT 自注意力分类输出</button>
+              </div>
+              <button class="ctrl-btn" id="vitPlayBtn">⏸ 暂停循环</button>
+            </div>
+
+            <div class="vit-stage-grid">
+              <!-- Left: Image splitting into patches -->
+              <div class="panel-card">
+                <div class="panel-label">
+                  <span>STEP 1–2 · 图像网格切分</span>
+                  <span style="color:#2563eb;">224×224 px</span>
+                </div>
+                <div class="patch-demo-wrap">
+                  <div class="patch-grid-4x4" id="vitGrid4x4"></div>
+                  <p class="grid-note">
+                    动画以 $4\times 4$ 示意切块过程；<br />
+                    标准 <strong>DeiT-T/16</strong> 切分为 <strong>$14\times 14 = 196$</strong> 个 $16\times 16$ Patch
+                  </p>
+                </div>
+              </div>
+
+              <!-- Center: Token stream & ViT encoder -->
+              <div class="panel-card">
+                <div class="panel-label">
+                  <span>STEP 3 · Patch 序列化为 Token + 位置编码</span>
+                  <span style="color:#2563eb;">$N = 196$ Tokens</span>
+                </div>
+                <div class="token-flow-box">
+                  <div class="token-strip-wrap" id="vitTokenWrap">
+                    <div style="font-size:12.5px;font-weight:700;color:#334155;text-align:center;">
+                      每个图像小块映射为一个 Token 向量，并绑定槽位位置编码 $\text{Pos}_i$
+                    </div>
+                    <div class="token-row" id="vitTokenRow"></div>
+                  </div>
+
+                  <div style="text-align:center;color:#2563eb;font-size:13px;font-weight:800;">
+                    ↓ 输入 Transformer 编码器进行全局交互 ↓
+                  </div>
+
+                  <div class="vit-encoder-box" id="vitEncoderBox">
+                    <div class="vit-encoder-title">Vision Transformer (DeiT-T/16 · 12 Layers)</div>
+                    <div class="vit-encoder-sub">Multi-Head Self-Attention 全局计算任意两个位置 Token 之间的配对特征交互</div>
+                    <div class="attn-layers">
+                      <span class="attn-pill">Patch Embedding</span>
+                      <span class="attn-pill">12× Self-Attention + MLP</span>
+                      <span class="attn-pill">[CLS] Linear Head</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Classification result -->
+              <div class="panel-card">
+                <div class="panel-label">
+                  <span>STEP 4 · 模型分类输出</span>
+                  <span style="color:#059669;">Top-3 概率</span>
+                </div>
+                <div class="cls-output-box" id="vitOutputBox">
+                  <div class="prob-item top">
+                    <div class="prob-head">
+                      <span>Border collie (边牧)</span>
+                      <span style="color:#059669;font-family:'JetBrains Mono',monospace;">75.1%</span>
+                    </div>
+                    <div class="prob-bar-bg"><div class="prob-bar-fill"></div></div>
+                  </div>
+                  <div class="prob-item">
+                    <div class="prob-head">
+                      <span>collie</span>
+                      <span style="font-family:'JetBrains Mono',monospace;">6.3%</span>
+                    </div>
+                    <div class="prob-bar-bg"><div class="prob-bar-fill"></div></div>
+                  </div>
+                  <div class="prob-item">
+                    <div class="prob-head">
+                      <span>Cardigan</span>
+                      <span style="font-family:'JetBrains Mono',monospace;">4.7%</span>
+                    </div>
+                    <div class="prob-bar-bg"><div class="prob-bar-fill"></div></div>
+                  </div>
+                  <div class="verdict-tag">✓ 原始顺序下高置信度分类正确</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 3: 随机打乱循环动画 vs 脆弱边界 ==================== -->
+        <section class="slide" data-slide="2">
+          <div class="slide-top">
+            <span class="section-pill">01 问题背景 · 空间鲁棒性评估误区</span>
+            <span class="page-num">03 / 07</span>
+          </div>
+          <h2 class="slide-title">过去研究看“随机打乱不掉点”就认为鲁棒，但随机平均 $\neq$ 脆弱边界</h2>
+          <p class="slide-lead">
+            在空间鲁棒性子领域，过去常将 Patch <strong>随机打乱</strong> 再喂给分类模型，看到预测大概率不变便断言模型对块顺序鲁棒；但<strong>随机平均情况无法暴露真实的最坏脆弱边界</strong>。
+          </p>
+
+          <div class="slide-body">
+            <div class="sim-card">
+              <div class="anim-toolbar" style="padding:6px 10px;background:#ffffff;">
+                <div class="step-tabs" id="swapModeTabs">
+                  <button class="step-tab active">交换方式 ①：随机打乱 8 块 (结果不变 ✓)</button>
+                  <button class="step-tab">交换方式 ②：随机打乱 8 块 (结果不变 ✓)</button>
+                  <button class="step-tab">交换方式 ③：特定对调 2 块 (彻底分错 ✗)</button>
+                </div>
+                <button class="ctrl-btn" id="swapPlayBtn">⏸ 暂停循环</button>
+              </div>
+
+              <div class="sim-grid">
+                <div class="sim-ref-box">
+                  <div style="font-size:12px;font-weight:800;color:#64748b;">原图基准 (0 块移动)</div>
+                  <img src="assets/collie_clean_224.png" alt="Clean Reference" />
+                  <span class="pred-pill ok" style="font-size:12px;">Border collie · 75.1%</span>
+                </div>
+
+                <div class="sim-canvas-stage">
+                  <canvas id="swapCanvas" width="448" height="448"></canvas>
+                  <div class="swap-explain">
+                    <span class="swap-mode-badge cyan" id="swapModeBadge">随机打乱测试 ① · 移动 8 个块</span>
+                    <div class="swap-detail-title" id="swapDetailTitle">随机交换方式 A（8 Patches）</div>
+                    <div class="swap-detail-desc" id="swapDetailDesc">
+                      随机抽取 8 个 Patch 组成轮换打乱位置，其余块保持不动，送入 DeiT-T/16 分类。
+                    </div>
+                  </div>
+                </div>
+
+                <div class="sim-result-card" id="simResultCard">
+                  <div style="font-size:12px;font-weight:800;color:#64748b;">DeiT-T/16 实时分类结果</div>
+                  <div class="sim-status-banner" id="simStatusBanner">✓ 分类结果与原图保持一致</div>
+                  <div id="simProbList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="cite-insight-row">
+              <div class="cite-card">
+                <div class="cite-ref">文献对照 · Naseer et al., "Intriguing Properties of Vision Transformers", NeurIPS 2021</div>
+                <div class="cite-text">
+                  既有工作通过<strong>随机打乱 Patch</strong> 发现 ViT 分类精度下降很小，据此认为 ViT 对空间排列不敏感。我们在 <code>DeiT-T/16</code> 上实测<strong>随机打乱 $K=16$ 个块时平均准确率仍高达 94.2%</strong>（即使随机打乱 $K=32$ 个块也仍有 <strong>88.0%</strong>）。
+                </div>
+              </div>
+
+              <div class="circled-callout-card">
+                <div class="hand-circle-wrap">
+                  <svg class="hand-circle-svg" viewBox="0 0 360 76" fill="none" preserveAspectRatio="none">
+                    <path d="M16 39C14 15 95 6 184 7C278 8 349 17 348 39C347 61 271 70 178 69C82 68 15 58 22 34" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 2"/>
+                  </svg>
+                  <div class="callout-main-text">随机平均情况 $\neq$ 模型的脆弱边界！</div>
+                </div>
+                <div class="callout-sub-text">
+                  海量排列中随机采样撞上弱点的概率极低，必须通过<strong>最坏情况搜索</strong>才能测出真实安全下界
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 4: 新定义、约束条件与 ASR ==================== -->
+        <section class="slide" data-slide="3">
+          <div class="slide-top">
+            <span class="section-pill">01 问题背景 · 空间鲁棒性的严格量化定义</span>
+            <span class="page-num">04 / 07</span>
+          </div>
+          <h2 class="slide-title">新定义：给定块数与推理预算下，最少/最坏块交换能攻破多少样本？</h2>
+          <p class="slide-lead">
+            <strong>不修改任何像素内容</strong>，仅对调给定数量 Patch 的位置使预测彻底分错：模型在给定计算预算下能防御住多少比例、或需要多小的块改动就会崩溃，直接定义了它的空间鲁棒性。
+          </p>
+
+          <div class="slide-body">
+            <div class="def-top-visual">
+              <img class="four-panel-img" src="assets/case_collie_4panel.png" alt="四联对照实测" />
+              <div class="def-key-box">
+                <div class="def-quote">
+                  “同位置涂灰遮挡 (c) 仍以 71.2% 识别正确，仅把这 2 个块互换位置 (d) 却彻底分错！”
+                </div>
+                <p class="def-note">
+                  排除了“关键物体像素被抹除”的因素——分类崩溃完全来自<strong>少量 Patch 空间位置错配引发的恶性注意力干扰</strong>。
+                </p>
+              </div>
+            </div>
+
+            <div class="def-cards-grid">
+              <div class="spec-card">
+                <div class="spec-card-head">
+                  <span class="spec-badge">硬约束条件</span>
+                  <span>搜索过程的三大边界限制</span>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-row">
+                    <div class="spec-row-title">① 像素完全守恒 + Patch 移动数量上限 $K$</div>
+                    <div class="spec-row-desc">所有块像素一字不改，仅作双射重排；离开原位的 Patch 总数严格 $\le K$（如主实验 $K=16/196$，91.8% 画面不动）。</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-row-title">② 黑盒模型前向推理次数预算 $Q$</div>
+                    <div class="spec-row-desc">不访问模型内部梯度，每张图最多只允许调用分类器推理 $Q = 2000$ 次（1 次推理 = 评估 1 张重排图像）。</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="spec-card metric-card">
+                <div class="spec-card-head">
+                  <span class="spec-badge">最终评估指标</span>
+                  <span>如何量化模型的空间鲁棒性？</span>
+                </div>
+                <div class="spec-list">
+                  <div class="spec-row">
+                    <div class="spec-row-title">① 固定块数预算 $K$：攻击成功率 $\text{ASR}$（Attack Success Rate）</div>
+                    <div class="spec-row-desc">在预算 $(K, Q)$ 内成功使原本分类正确的图片预测翻错的百分比。<strong>$\text{ASR}$ 越高（防御率 $1-\text{ASR}$ 越低），模型越不鲁棒</strong>（$K=16$ 时随机仅 5.8%，最坏搜索达 <strong>68.0%</strong>）。</div>
+                  </div>
+                  <div class="spec-row">
+                    <div class="spec-row-title">② 不锁死上限：逆转预测所需的最少交换块数 $k^*$</div>
+                    <div class="spec-row-desc">单张图从正确翻为错误所需移动的<strong>最小 Patch 数 $k^* \in \{2,\dots,N\}$</strong>。<strong>能用越少的块交换就改变结果（$k^*$ 越小），模型越脆弱</strong>。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 5: 数学建模 (非线性 0-1 规划) ==================== -->
+        <section class="slide" data-slide="4">
+          <div class="slide-top">
+            <span class="section-pill">02 数学建模 · 黑盒非线性 0-1 整数规划</span>
+            <span class="page-num">05 / 07</span>
+          </div>
+          <h2 class="slide-title">数学建模：以置换矩阵为决策变量的非线性 0-1 规划模型</h2>
+          <p class="slide-lead">
+            我们要在全排列序列中搜索使分类结果逆转的序列；由于最终分类对错必须经过<strong>高度非线性的神经网络 $f(\cdot)$</strong>，它本质上是一个<strong>非线性 0-1 规划问题</strong>。
+          </p>
+
+          <div class="slide-body">
+            <div class="math-cols">
+              <!-- Left: Permutation matrix variable & constraints -->
+              <div class="math-panel">
+                <div class="math-panel-title">
+                  <span>1. 决策变量：0-1 置换矩阵 $X \in \{0,1\}^{N\times N}$</span>
+                  <span style="font-size:12px;color:#64748b;">重排：$P_X = X \cdot P_{\text{orig}}$</span>
+                </div>
+
+                <div class="mini-matrix-demo">
+                  <div style="line-height:1.45;color:#334155;">
+                    对自然块序列 $[p_1,\dots,p_N]^\top$<br />
+                    左乘<strong>置换矩阵 $X$</strong> 即得新排列<br />
+                    <span style="font-size:11.5px;color:#64748b;">（右例：互换 1、2 号块位置）</span>
+                  </div>
+                  <div style="font-size:12.5px;">
+                    $$\begin{bmatrix}0 & \color{#dc2626}{1} & 0 & 0\\ \color{#dc2626}{1} & 0 & 0 & 0\\ 0 & 0 & 1 & 0\\ 0 & 0 & 0 & 1\end{bmatrix}\begin{bmatrix}p_1\\p_2\\p_3\\p_4\end{bmatrix}=\begin{bmatrix}\color{#dc2626}{p_2}\\\color{#dc2626}{p_1}\\p_3\\p_4\end{bmatrix}$$
+                  </div>
+                </div>
+
+                <div class="constraint-stack">
+                  <div class="constraint-item">
+                    <div class="c-formula">$x_{ij} \in \{0, 1\},\; \forall i,j$</div>
+                    <div class="c-meaning"><strong>0-1 二元变量</strong>：$x_{ij}=1$ 表示把原图第 $j$ 块放到位置 $i$</div>
+                  </div>
+                  <div class="constraint-item">
+                    <div class="c-formula">$\sum_{j=1}^{N} x_{ij} = 1,\; \forall i$</div>
+                    <div class="c-meaning"><strong>每个槽位恰好放 1 块</strong>：网格位置不留空、也不重叠两块</div>
+                  </div>
+                  <div class="constraint-item">
+                    <div class="c-formula">$\sum_{i=1}^{N} x_{ij} = 1,\; \forall j$</div>
+                    <div class="c-meaning"><strong>每块原图恰好用 1 次</strong>：所有原始像素块不丢失、不复制</div>
+                  </div>
+                  <div class="constraint-item">
+                    <div class="c-formula">$d_H(X) = N - \sum_{i=1}^{N} x_{ii}$</div>
+                    <div class="c-meaning"><strong>移动块数统计</strong>：对角线 $x_{ii}=1$ 代表未动块，总数减对角线和即错位块数</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Objective & Two formulations -->
+              <div class="math-panel">
+                <div class="math-panel-title">
+                  <span>2. 非线性目标分数与两类问题的形式化表达</span>
+                </div>
+
+                <div class="obj-box">
+                  <div class="obj-label">神经网络分类逆转目标分数（错对分差 Margin）</div>
+                  <div style="font-size:14px;">
+                    $$\mathcal{L}(X) = \max_{c \neq y_{\text{true}}} f(X \cdot P_{\text{orig}})_c - f(X \cdot P_{\text{orig}})_{y_{\text{true}}}$$
+                  </div>
+                  <div class="obj-note">
+                    语义：除真值外的最高错误类别得分 $-$ 真值类别得分；<strong>当且仅当 $\mathcal{L}(X) > 0$ 时分类结果成功逆转！</strong>
+                  </div>
+                </div>
+
+                <div class="prob-dual-grid">
+                  <div class="prob-form-card">
+                    <div class="prob-form-head">形式一（Problem A）：固定块移动预算 $K$ 下最大化分类误差</div>
+                    <div style="font-size:13.5px;">
+                      $$\max_{X \in \{0,1\}^{N\times N}} \; \mathcal{L}(X) \quad \text{s.t.} \;\; \sum_{j=1}^N x_{ij}=1,\;\; \sum_{i=1}^N x_{ij}=1,\;\; N - \sum_{i=1}^N x_{ii} \le K$$
+                    </div>
+                  </div>
+
+                  <div class="prob-form-card prob-b">
+                    <div class="prob-form-head">形式二（Problem B）：寻找逆转分类所需的最少 Token 变化数 $k^*$</div>
+                    <div style="font-size:13.5px;">
+                      $$k^* = \min_{X \in \{0,1\}^{N\times N}} \; \Big(N - \sum_{i=1}^N x_{ii}\Big) \quad \text{s.t.} \;\; \sum_{j=1}^N x_{ij}=1,\;\; \sum_{i=1}^N x_{ij}=1,\;\; \mathcal{L}(X) > 0$$
+                    </div>
+                  </div>
+                </div>
+
+                <div class="budget-foot-pill">
+                  黑盒计算预算约束：对神经网络 $f(\cdot)$ 的总前向评估查询次数 $\le Q \;\; (Q = 2000)$
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 6: 复杂度分析 & QAP 对照表 ==================== -->
+        <section class="slide" data-slide="5">
+          <div class="slide-top">
+            <span class="section-pill">03 复杂度分析 · 搜索空间量级与 NP-hard 归约直觉</span>
+            <span class="page-num">06 / 07</span>
+          </div>
+          <h2 class="slide-title">复杂度分析：天文级搜索空间与二次指派问题（QAP）归约直觉</h2>
+          <p class="slide-lead">
+            固定块划分（$14\times 14 \implies N=196$）后可行排列数量呈组合爆炸，<strong>暴力穷举完全不可行</strong>；理论上该问题可归约自强 NP-hard 的<strong>二次指派问题（QAP）</strong>。
+          </p>
+
+          <div class="slide-body">
+            <div class="space-explosion-bar">
+              <div>
+                <div style="font-size:13px;font-weight:800;color:#1d4ed8;margin-bottom:4px;">有界错排空间精确计数 ($N=196$)</div>
+                <div style="font-size:14px;">$$|\mathcal{B}_K| = \sum_{k=0}^{K} \binom{N}{k} D_k$$</div>
+              </div>
+              <div class="explosion-stat">
+                <div class="stat-k">预算 $K = 4$（仅动 2 对块）</div>
+                <div class="stat-val">$5.39 \times 10^{8}$</div>
+              </div>
+              <div class="explosion-stat">
+                <div class="stat-k">预算 $K = 8$（动 4.1% 块）</div>
+                <div class="stat-val">$6.97 \times 10^{17}$</div>
+              </div>
+              <div class="explosion-stat highlight">
+                <div class="stat-k">主实验 $K = 16$（仅给 $Q=2000$ 次查询）</div>
+                <div class="stat-val">$9.35 \times 10^{35}$</div>
+              </div>
+            </div>
+
+            <div class="table-card">
+              <div class="table-card-header">
+                <span class="table-card-title">为什么直觉上对应强 NP-hard 的 QAP 问题？（结构对偶对比）</span>
+                <span class="report-note-badge">注：完整形式化归约证明步骤详见 Final Technical Report</span>
+              </div>
+              <table class="comp-table">
+                <thead>
+                  <tr>
+                    <th>对比维度</th>
+                    <th>经典二次指派问题（QAP · 强 NP-hard）</th>
+                    <th>本文视觉块置换优化问题</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="dim-col">物理任务直觉</td>
+                    <td>把 $N$ 个工厂分配到 $N$ 块地皮上（<strong>一个萝卜一个坑</strong>）</td>
+                    <td>把 $N$ 个图像 Patch 分配到 $N$ 个网格槽位上（<strong>一个萝卜一个坑</strong>）</td>
+                  </tr>
+                  <tr>
+                    <td class="dim-col">决策变量与约束</td>
+                    <td>$0\text{-}1$ 置换矩阵 $X \in \{0,1\}^{N\times N}$，每行、每列和均为 $1$</td>
+                    <td><strong>决策变量完全相同</strong>：$0\text{-}1$ 置换矩阵 $X \in \{0,1\}^{N\times N}$（附加预算 $N-\sum x_{ii}\le K$）</td>
+                  </tr>
+                  <tr>
+                    <td class="dim-col">位置间耦合机制</td>
+                    <td>两工厂间货运量 $A_{uv}$ 与两地皮间距离 $B_{ij}$ 两两配对交互</td>
+                    <td>Self-Attention 中任意两块的内容特征与槽位位置编码两两交互耦合</td>
+                  </tr>
+                  <tr>
+                    <td class="dim-col">目标函数</td>
+                    <td>二次多项式 $\sum_{i,j,u,v} A_{uv}B_{ij}x_{iu}x_{jv} = \text{tr}(A X^\top B X)$</td>
+                    <td><strong>视觉分类神经网络最终输出值</strong> $\mathcal{L}(f(X\cdot P_{\text{orig}}))$（单层二阶交互特例即精确退化为 QAP）</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="budget-foot-pill" style="padding:10px 16px;font-size:13.5px;">
+              复杂度结论：最简二阶特例已等价于<strong>强 NP-hard（且无常数近似比多项式算法）</strong>的 QAP，嵌套深度非线性网络的原问题同样为 <strong>NP-hard</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 7: 为什么常规方法不可行 -> 启发式 ==================== -->
+        <section class="slide" data-slide="6">
+          <div class="slide-top">
+            <span class="section-pill">04 求解理念 (Design Rationale) · 方法选型过渡</span>
+            <span class="page-num">07 / 07</span>
+          </div>
+          <h2 class="slide-title">为什么常规优化方法不可行？$\longrightarrow$ 选择黑盒启发式算法</h2>
+          <p class="slide-lead">
+            综合<strong>离散 0-1 置换约束 + 深度神经网络高度非线性黑盒目标 + 严苛推理次数上限 $Q$</strong>，传统精确规划与连续梯度方法均无法适用：
+          </p>
+
+          <div class="slide-body">
+            <div class="table-card" style="flex:0 1 auto;">
+              <table class="comp-table">
+                <thead>
+                  <tr>
+                    <th style="width:220px;">候选常规方法</th>
+                    <th style="width:125px;">可行性</th>
+                    <th>不可行的核心原因简述</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="dim-col">整数规划求解器<br /><span style="font-weight:500;font-size:12px;color:#64748b;">(MILP: Gurobi / CPLEX)</span></td>
+                    <td><span class="status-no">✕ 不可行</span></td>
+                    <td>约束虽是简单线性等式，但目标函数 $\mathcal{L}(f(X\cdot P_{\text{orig}}))$ 嵌套了 12 层深度神经网络（含 Softmax、GELU 等非线性算子），无法写成求解器要求的线性或凸二次解析式。</td>
+                  </tr>
+                  <tr>
+                    <td class="dim-col">动态规划<br /><span style="font-weight:500;font-size:12px;color:#64748b;">(Dynamic Programming)</span></td>
+                    <td><span class="status-no">✕ 不可行</span></td>
+                    <td>ViT 全局自注意力让任意两个槽位的 Patch 互相影响，不满足无后效性与最优子结构；记录已分配块子集的状态空间达 $O(2^{196})$ 指数爆炸。</td>
+                  </tr>
+                  <tr>
+                    <td class="dim-col">连续梯度下降<br /><span style="font-weight:500;font-size:12px;color:#64748b;">(PGD / 软置换矩阵松弛)</span></td>
+                    <td><span class="status-no">✕ 失真失效</span></td>
+                    <td>黑盒设定不开放反向求导；且若强行把离散 $\{0,1\}$ 松弛为连续小数权重，每个格子会变成多块像素半透明叠加的“模糊重影假图”，投回离散排列时攻击效果即刻消失。</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="handoff-banner">
+              <div class="handoff-head">
+                ✓ 因此，我们选择了直接在离散可行域内搜索的黑盒启发式算法（并针对 $K \ll N$ 稀疏结构定制算子）：
+              </div>
+              <div class="handoff-routes">
+                <div class="route-preview">
+                  <div class="route-speaker">接下来 · 第二位组员主讲</div>
+                  <div class="route-title">路线一：保界稀疏模拟退火算法（Simulated Annealing）</div>
+                  <div class="route-desc">在 $d_H(X) \le K$ 可行球内构造三类无损局部移动算子，结合退火降温跳出局部极值</div>
+                </div>
+                <div class="route-preview">
+                  <div class="route-speaker">随后 · 第三位组员主讲</div>
+                  <div class="route-title">路线二：稀疏环交叉混合遗传算法（Sparse Memetic GA）</div>
+                  <div class="route-desc">利用不相交交换环重组无损拼接优良个体，结合局部修剪与 GPU 种群批处理并行</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="nav-dock" aria-label="幻灯片导航">
+      <button class="nav-btn" id="prevSlideBtn">← 上一页</button>
+      <div class="nav-dots" id="navDots"></div>
+      <button class="nav-btn" id="nextSlideBtn">下一页 →</button>
+    </nav>
+  </div>
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script defer src="slides.js"></script>
+</body>
+</html>
