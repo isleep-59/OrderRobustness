@@ -1,8 +1,8 @@
 (function () {
-  const TOTAL_SLIDES = 7;
+  const TOTAL_SLIDES = 11;
   let currentSlide = 0;
 
-  // Slide scaling to fit any viewport cleanly without scrollbars
+  // Responsive 16:9 scaling without scrollbars
   function fitStage() {
     const holder = document.getElementById("stageHolder");
     if (!holder) return;
@@ -14,10 +14,8 @@
 
   window.addEventListener("resize", fitStage);
 
-  // ---------------- SLIDE 2: ViT Patch -> Token Animation ----------------
-  let vitStep = 0;
-  let vitPlaying = true;
-  let vitTimer = null;
+  // ---------------- SLIDE 2: Unified Visual Stage (ViT Mechanism -> 3 Swap Cases + Definition) ----------------
+  let p1BgStep = 0;
   let pulseTimer = null;
 
   function initVitGrid() {
@@ -74,114 +72,49 @@
     lastChip.className = "token-chip";
     lastChip.innerHTML = `
       <div class="token-thumb" style="background-position:-174px -174px"></div>
-      <span class="token-pos">+Pos N</span>
+      <span class="token-pos">+Pos 196</span>
     `;
     strip.appendChild(lastChip);
   }
 
-  function applyVitStep(step) {
-    vitStep = step;
-    const tabs = document.querySelectorAll("#vitStepTabs .step-tab");
-    tabs.forEach((t, i) => t.classList.toggle("active", i === step));
-
-    const grid = document.getElementById("vitGrid4x4");
-    const stripWrap = document.getElementById("vitTokenWrap");
-    const encoder = document.getElementById("vitEncoderBox");
-    const outBox = document.getElementById("vitOutputBox");
-
-    if (pulseTimer) {
-      clearInterval(pulseTimer);
-      pulseTimer = null;
-    }
-    if (grid) {
-      grid.classList.toggle("split", step >= 1);
-      grid.classList.toggle("tokenize", step === 2);
-      const tiles = grid.querySelectorAll(".patch-tile");
-      tiles.forEach((el) => el.classList.remove("pulse"));
-      if (step === 2 && tiles.length) {
-        let pIdx = 0;
-        tiles[0].classList.add("pulse");
-        pulseTimer = setInterval(() => {
-          tiles.forEach((el) => el.classList.remove("pulse"));
-          pIdx = (pIdx + 1) % tiles.length;
-          tiles[pIdx].classList.add("pulse");
-        }, 160);
-      }
-    }
-
-    if (stripWrap) stripWrap.classList.toggle("lit", step >= 2);
-    if (encoder) encoder.classList.toggle("lit", step >= 3);
-    if (outBox) {
-      outBox.classList.toggle("lit", step >= 3);
-      const fills = outBox.querySelectorAll(".prob-bar-fill");
-      const targets = step >= 3 ? ["75.1%", "6.3%", "4.7%"] : ["0%", "0%", "0%"];
-      fills.forEach((bar, i) => {
-        bar.style.width = targets[i];
-      });
-    }
-  }
-
-  function startVitLoop() {
-    stopVitLoop();
-    if (!vitPlaying) return;
-    vitTimer = setInterval(() => {
-      if (currentSlide !== 1) return;
-      applyVitStep((vitStep + 1) % 4);
-    }, 2300);
-  }
-
-  function stopVitLoop() {
-    if (vitTimer) {
-      clearInterval(vitTimer);
-      vitTimer = null;
-    }
-  }
-
-  // ---------------- SLIDE 3: 3-Way Patch Swap Simulator ----------------
   const SWAP_CASES = [
     {
-      badge: "随机打乱测试 ① · 移动 8 个块",
+      badge: "随机打乱 A · 移动 8 块",
       badgeClass: "cyan",
-      title: "随机交换方式 A（8 Patches）",
-      desc: "随机抽取 8 个 Patch 组成轮换打乱位置，其余块保持不动，送入 DeiT-T/16 分类。",
       cycles: [[44, 111, 130], [118, 150, 178], [162, 172]],
       color: "#0284c7",
       danger: false,
-      status: "✓ 分类结果与原图保持一致",
+      status: "✓ 与原图保持一致",
       top3: [
-        { name: "Border collie", prob: 71.3, highlight: true },
-        { name: "Cardigan", prob: 6.5, highlight: false },
-        { name: "collie", prob: 5.9, highlight: false },
+        { name: "Border collie", prob: 71.3 },
+        { name: "Cardigan", prob: 6.5 },
+        { name: "collie", prob: 5.9 },
       ],
     },
     {
-      badge: "随机打乱测试 ② · 移动 8 个块",
+      badge: "随机打乱 B · 移动 8 块",
       badgeClass: "cyan",
-      title: "随机交换方式 B（8 Patches）",
-      desc: "更换另一组随机 8 个 Patch 打乱空间顺序，模型依然稳健输出原类别 Border collie。",
       cycles: [[97, 155, 110], [105, 191, 136, 153, 121]],
       color: "#0284c7",
       danger: false,
-      status: "✓ 分类结果与原图保持一致",
+      status: "✓ 与原图保持一致",
       top3: [
-        { name: "Border collie", prob: 76.6, highlight: true },
-        { name: "collie", prob: 6.4, highlight: false },
-        { name: "Cardigan", prob: 3.7, highlight: false },
+        { name: "Border collie", prob: 76.6 },
+        { name: "collie", prob: 6.4 },
+        { name: "Cardigan", prob: 3.7 },
       ],
     },
     {
-      badge: "脆弱边界交换 ③ · 仅对调 2 个块！",
+      badge: "最坏边界 · 仅对调 2 块！",
       badgeClass: "red",
-      title: "特定最坏交换（仅换 1 对 Patch）",
-      desc: "全图 196 块中仅精准对调 (2,4) 与 (9,6) 两块（99% 画面未动），预测瞬间彻底翻错！",
       cycles: [[32, 132]],
       color: "#dc2626",
       danger: true,
-      status: "✗ 分类结果彻底逆转（误分）！",
+      status: "✗ 分类彻底翻转！",
       top3: [
-        { name: "Appenzeller", prob: 31.9, highlight: true },
-        { name: "Border collie (原真值)", prob: 20.0, highlight: false },
-        { name: "Bernese mountain dog", prob: 14.6, highlight: false },
+        { name: "Appenzeller", prob: 31.9 },
+        { name: "Border collie (真值)", prob: 20.0 },
+        { name: "Bernese mountain dog", prob: 14.6 },
       ],
     },
   ];
@@ -189,13 +122,64 @@
   const baseImg = new Image();
   baseImg.src = "assets/collie_clean_224.png";
   let swapCaseIdx = 0;
-  let swapPlaying = true;
   let swapStartTs = performance.now();
-  const CASE_DURATION_MS = 3800;
+  let lastSettledState = null;
+
+  function applyP1BgStep(step, { instant = false } = {}) {
+    p1BgStep = Math.max(0, Math.min(3, step));
+    document.querySelectorAll("#p1BgTabs .step-tab").forEach((btn, i) => {
+      btn.classList.toggle("active", i === p1BgStep);
+    });
+
+    const nextBtn = document.getElementById("p1BgNextBtn");
+    if (nextBtn) {
+      nextBtn.textContent = p1BgStep < 3 ? "下一步 ▶" : "进入下一页 →";
+    }
+
+    const stageVit = document.getElementById("p1StageVit");
+    const stageSwap = document.getElementById("p1StageSwap");
+    if (pulseTimer) {
+      clearInterval(pulseTimer);
+      pulseTimer = null;
+    }
+
+    if (p1BgStep === 0) {
+      if (stageVit) stageVit.style.display = "grid";
+      if (stageSwap) stageSwap.style.display = "none";
+      const grid = document.getElementById("vitGrid4x4");
+      if (grid && !instant) {
+        grid.classList.add("tokenize");
+        const tiles = grid.querySelectorAll(".patch-tile");
+        tiles.forEach((el) => el.classList.remove("pulse"));
+        if (tiles.length) {
+          let pIdx = 0;
+          tiles[0].classList.add("pulse");
+          pulseTimer = setInterval(() => {
+            tiles.forEach((el) => el.classList.remove("pulse"));
+            pIdx += 1;
+            if (pIdx < tiles.length) {
+              tiles[pIdx].classList.add("pulse");
+            } else {
+              clearInterval(pulseTimer);
+              pulseTimer = null;
+            }
+          }, 55);
+        }
+      }
+    } else {
+      if (stageVit) stageVit.style.display = "none";
+      if (stageSwap) stageSwap.style.display = "flex";
+      const dataBox = document.getElementById("p1DataCompareBox");
+      const verdictBox = document.getElementById("p1VerdictBox");
+      const defStrip = document.getElementById("p1DefStrip");
+      if (dataBox) dataBox.classList.toggle("lit", p1BgStep === 3);
+      if (verdictBox) verdictBox.classList.toggle("lit", p1BgStep === 3);
+      if (defStrip) defStrip.classList.toggle("lit", p1BgStep === 3);
+      triggerSwapCase(p1BgStep - 1, instant);
+    }
+  }
 
   function buildMovements(cycles) {
-    // Gather convention: destination cycle[i] receives original patch cycle[(i+1)%len],
-    // meaning original patch src = cycle[(i+1)%len] flies to dst = cycle[i]
     const moves = [];
     const movedSet = new Set();
     cycles.forEach((cyc) => {
@@ -207,6 +191,17 @@
       }
     });
     return { moves, movedSet };
+  }
+
+  function triggerSwapCase(idx, instant = false) {
+    swapCaseIdx = Math.max(0, Math.min(SWAP_CASES.length - 1, idx));
+    // If instant=true (e.g. stepping backward), skip flight and show settled result immediately
+    swapStartTs = instant ? performance.now() - 2000 : performance.now();
+    lastSettledState = null;
+    const nextModeBtn = document.getElementById("swapNextModeBtn");
+    if (nextModeBtn) {
+      nextModeBtn.textContent = swapCaseIdx < SWAP_CASES.length - 1 ? "下一组交换 ▶" : "进入下一页 →";
+    }
   }
 
   function updateSwapUI(idx, settled) {
@@ -231,7 +226,7 @@
 
     if (!settled) {
       card.classList.remove("danger");
-      banner.textContent = "⟳ 正在重排 Patch 并送入 ViT 推理...";
+      banner.textContent = "⟳ 正在移动 Patch 并送入 ViT 推理...";
       return;
     }
 
@@ -259,36 +254,25 @@
     return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   }
 
-  let lastSettledState = null;
-
-  function renderSwapLoop(now) {
+  function renderSwapCanvas(now) {
     const canvas = document.getElementById("swapCanvas");
-    if (canvas && baseImg.complete && baseImg.naturalWidth > 0 && currentSlide === 2) {
+    if (canvas && baseImg.complete && baseImg.naturalWidth > 0 && currentSlide === 1 && p1BgStep >= 1) {
       const ctx = canvas.getContext("2d");
-      const S = 2; // 448x448 internal resolution for 224x224 image
-      const P = 16; // 16x16 source patch
-      let elapsed = now - swapStartTs;
+      const S = 2;
+      const P = 16;
+      const elapsed = now - swapStartTs;
 
-      if (swapPlaying && elapsed >= CASE_DURATION_MS) {
-        swapCaseIdx = (swapCaseIdx + 1) % SWAP_CASES.length;
-        swapStartTs = now;
-        elapsed = 0;
-        lastSettledState = null;
-      }
-
-      // Animation timeline: 0..450ms pre-highlight, 450..1450ms flight, 1450..3800ms settled
+      // Manual one-shot timeline: 0..320ms source highlight, 320..1280ms smooth flight, >=1280ms hold steady!
       let t = 0;
-      if (!swapPlaying) {
-        t = 1;
-      } else if (elapsed < 450) {
+      if (elapsed < 320) {
         t = 0;
-      } else if (elapsed < 1450) {
-        t = easeInOutCubic((elapsed - 450) / 1000);
+      } else if (elapsed < 1280) {
+        t = easeInOutCubic((elapsed - 320) / 960);
       } else {
         t = 1;
       }
 
-      const settled = t >= 0.98;
+      const settled = t >= 0.99;
       const stateKey = `${swapCaseIdx}-${settled}`;
       if (stateKey !== lastSettledState) {
         updateSwapUI(swapCaseIdx, settled);
@@ -300,7 +284,6 @@
 
       ctx.clearRect(0, 0, 448, 448);
 
-      // Draw unmoved patches + subtle 14x14 grid lines
       for (let idx = 0; idx < 196; idx++) {
         const r = Math.floor(idx / 14);
         const c = idx % 14;
@@ -312,7 +295,6 @@
         }
       }
 
-      // Subtle 14x14 grid overlay
       ctx.strokeStyle = "rgba(255,255,255,0.22)";
       ctx.lineWidth = 1;
       for (let g = 1; g < 14; g++) {
@@ -326,14 +308,13 @@
         ctx.stroke();
       }
 
-      // Draw trajectory lines
       moves.forEach(({ src, dst }) => {
         const sr = Math.floor(src / 14), sc = src % 14;
         const dr = Math.floor(dst / 14), dc = dst % 14;
         const x1 = (sc + 0.5) * P * S, y1 = (sr + 0.5) * P * S;
         const x2 = (dc + 0.5) * P * S, y2 = (dr + 0.5) * P * S;
         ctx.save();
-        ctx.strokeStyle = info.danger ? "rgba(220, 38, 38, 0.72)" : "rgba(2, 132, 199, 0.52)";
+        ctx.strokeStyle = info.danger ? "rgba(220, 38, 38, 0.75)" : "rgba(2, 132, 199, 0.55)";
         ctx.lineWidth = info.danger ? 3 : 2;
         ctx.setLineDash([6, 4]);
         ctx.beginPath();
@@ -343,7 +324,6 @@
         ctx.restore();
       });
 
-      // Draw flying / settled displaced patches
       moves.forEach(({ src, dst }) => {
         const sr = Math.floor(src / 14), sc = src % 14;
         const dr = Math.floor(dst / 14), dc = dst % 14;
@@ -365,11 +345,202 @@
         ctx.restore();
       });
     }
-    requestAnimationFrame(renderSwapLoop);
+    requestAnimationFrame(renderSwapCanvas);
   }
 
-  // ---------------- Slide Navigation ----------------
-  function goToSlide(index) {
+  // ---------------- SLIDE 8: SA Bounded Neighborhood 3-Operator Step-by-Step ----------------
+  const HOME_SLOTS = {
+    A: [0, 0],
+    B: [0, 1],
+    C: [1, 0],
+    D: [1, 1],
+  };
+
+  const SA_OP_CONFIGS = [
+    {
+      before: { A: [0, 1], B: [0, 0], C: [1, 0], D: [1, 1] },
+      after: { A: [0, 1], B: [0, 0], C: [1, 1], D: [1, 0] },
+      reverted: null,
+      kBeforeText: "k = 2",
+      kAfterText: "k : 2 → 4",
+      kClass: "updated-up",
+    },
+    {
+      before: { A: [0, 1], B: [0, 0], C: [1, 0], D: [1, 1] },
+      after: { A: [1, 0], B: [0, 1], C: [0, 0], D: [1, 1] },
+      reverted: "B",
+      kBeforeText: "k = 2",
+      kAfterText: "k : 2 → 2",
+      kClass: "updated-same",
+    },
+    {
+      before: { A: [1, 0], B: [0, 0], C: [0, 1], D: [1, 1] },
+      after: { A: [1, 0], B: [0, 1], C: [0, 0], D: [1, 1] },
+      reverted: "B",
+      kBeforeText: "k = 3",
+      kAfterText: "k : 3 → 2",
+      kClass: "updated-down",
+    },
+  ];
+
+  let saOpStep = 0;
+  let saKTimer = null;
+  let saBumpTimer = null;
+
+  function initSaSlide8() {
+    // 14x14 mini context grid with zoomed 2x2 window at rows 5..6, cols 6..7
+    const mini14 = document.getElementById("saMini14Grid");
+    if (mini14) {
+      mini14.innerHTML = "";
+      const zoomMap = {
+        "5,6": { cls: "zoom-a", lbl: "A" },
+        "5,7": { cls: "zoom-b", lbl: "B" },
+        "6,6": { cls: "zoom-c", lbl: "C" },
+        "6,7": { cls: "zoom-d", lbl: "D" },
+      };
+      for (let r = 0; r < 14; r++) {
+        for (let c = 0; c < 14; c++) {
+          const cell = document.createElement("div");
+          const key = `${r},${c}`;
+          if (zoomMap[key]) {
+            cell.className = `sa-m14-cell ${zoomMap[key].cls}`;
+            cell.textContent = zoomMap[key].lbl;
+          } else {
+            cell.className = "sa-m14-cell";
+          }
+          mini14.appendChild(cell);
+        }
+      }
+      const zoomBox = document.createElement("div");
+      zoomBox.className = "sa-mini14-zoom-box";
+      // rows 5..6, cols 6..7 out of 14
+      zoomBox.style.left = "calc((6 / 14) * 100% - 2px)";
+      zoomBox.style.top = "calc((5 / 14) * 100% - 2px)";
+      zoomBox.style.width = "calc((2 / 14) * 100% + 4px)";
+      zoomBox.style.height = "calc((2 / 14) * 100% + 4px)";
+      mini14.appendChild(zoomBox);
+    }
+
+    // Build Before & After 2x2 boards for all 3 operators
+    SA_OP_CONFIGS.forEach((cfg, idx) => {
+      buildBoard2x2(document.getElementById(`saBefore${idx}`), cfg.before, null);
+      buildBoard2x2(document.getElementById(`saAfter${idx}`), cfg.after, cfg.reverted);
+    });
+  }
+
+  function buildBoard2x2(container, layout, revertedLetter) {
+    if (!container) return;
+    container.innerHTML = "";
+    const slotNames = [
+      ["槽A", "槽B"],
+      ["槽C", "槽D"],
+    ];
+    for (let r = 0; r < 2; r++) {
+      for (let c = 0; c < 2; c++) {
+        const bg = document.createElement("div");
+        bg.className = "sa-slot-bg";
+        bg.style.top = `${5 + r * 51}px`;
+        bg.style.left = `${5 + c * 51}px`;
+        bg.textContent = slotNames[r][c];
+        container.appendChild(bg);
+      }
+    }
+    ["A", "B", "C", "D"].forEach((letter) => {
+      const tile = document.createElement("div");
+      tile.className = `sa-tile tile-${letter}`;
+      tile.dataset.letter = letter;
+      tile.innerHTML = `<span class="t-letter">${letter}</span><span class="t-state"></span>`;
+      container.appendChild(tile);
+    });
+    positionBoardTiles(container, layout, revertedLetter, true);
+  }
+
+  function positionBoardTiles(container, layout, revertedLetter, instant) {
+    if (!container) return;
+    container.querySelectorAll(".sa-tile").forEach((tile) => {
+      const letter = tile.dataset.letter;
+      const [r, c] = layout[letter];
+      const [hr, hc] = HOME_SLOTS[letter];
+      const isHome = r === hr && c === hc;
+      const isReverted = isHome && revertedLetter === letter;
+
+      if (instant) tile.classList.add("no-anim");
+      else tile.classList.remove("no-anim");
+
+      tile.style.transform = `translate(${c * 51}px, ${r * 51}px)`;
+      tile.classList.toggle("at-home", isHome);
+      tile.classList.toggle("just-reverted", isReverted);
+      const st = tile.querySelector(".t-state");
+      if (st) {
+        st.textContent = isReverted ? "归位✓" : isHome ? "原位" : "错位";
+      }
+    });
+  }
+
+  function applySaOpStep(step, { instant = false } = {}) {
+    saOpStep = Math.max(0, Math.min(SA_OP_CONFIGS.length - 1, step));
+    if (saKTimer) {
+      clearTimeout(saKTimer);
+      saKTimer = null;
+    }
+    if (saBumpTimer) {
+      clearTimeout(saBumpTimer);
+      saBumpTimer = null;
+    }
+
+    document.querySelectorAll("#saOpTabs .step-tab").forEach((btn, i) => {
+      btn.classList.toggle("active", i === saOpStep);
+    });
+    document.querySelectorAll(".sa-op-card").forEach((card, i) => {
+      card.classList.toggle("active", i === saOpStep);
+    });
+
+    const nextBtn = document.getElementById("saOpNextBtn");
+    if (nextBtn) {
+      nextBtn.textContent = saOpStep < SA_OP_CONFIGS.length - 1 ? "下一个动作 ▶" : "进入下一页 →";
+    }
+
+    // Settle non-active cards cleanly in their After state
+    SA_OP_CONFIGS.forEach((cfg, idx) => {
+      const afterBoard = document.getElementById(`saAfter${idx}`);
+      const pill = document.getElementById(`saKPill${idx}`);
+      if (idx !== saOpStep || instant) {
+        positionBoardTiles(afterBoard, cfg.after, cfg.reverted, true);
+        if (pill) {
+          pill.className = `sa-k-pill ${cfg.kClass}`;
+          pill.textContent = cfg.kAfterText;
+        }
+      }
+    });
+
+    if (instant) return;
+
+    // Two-stage animation on active card: 1) move colored tiles -> 2) update k pill!
+    const cfg = SA_OP_CONFIGS[saOpStep];
+    const activeBoard = document.getElementById(`saAfter${saOpStep}`);
+    const activePill = document.getElementById(`saKPill${saOpStep}`);
+    if (!activeBoard || !activePill) return;
+
+    positionBoardTiles(activeBoard, cfg.before, null, true);
+    activePill.className = "sa-k-pill pending";
+    activePill.textContent = cfg.kBeforeText;
+
+    // Force layout flush so CSS transition starts synchronously at t=0 from Before -> After
+    activeBoard.querySelectorAll(".sa-tile").forEach((t) => void t.offsetHeight);
+    positionBoardTiles(activeBoard, cfg.after, cfg.reverted, false);
+
+    saKTimer = setTimeout(() => {
+      positionBoardTiles(activeBoard, cfg.after, cfg.reverted, true);
+      activePill.className = `sa-k-pill ${cfg.kClass} bump`;
+      activePill.textContent = cfg.kAfterText;
+      saBumpTimer = setTimeout(() => {
+        activePill.classList.remove("bump");
+      }, 260);
+    }, 560);
+  }
+
+  // ---------------- Slide & Build-Step Navigation ----------------
+  function goToSlide(index, { fromBackward = false } = {}) {
     currentSlide = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
     const slides = document.querySelectorAll(".slide");
     slides.forEach((s, i) => s.classList.toggle("active", i === currentSlide));
@@ -382,13 +553,35 @@
     if (prevBtn) prevBtn.disabled = currentSlide === 0;
     if (nextBtn) nextBtn.disabled = currentSlide === TOTAL_SLIDES - 1;
 
+    if (history.replaceState) {
+      history.replaceState(null, "", `#${currentSlide + 1}`);
+    }
+
     if (currentSlide === 1) {
-      applyVitStep(0);
-      startVitLoop();
-    } else if (currentSlide === 2) {
-      swapStartTs = performance.now();
-      lastSettledState = null;
-      updateSwapUI(swapCaseIdx, !swapPlaying);
+      applyP1BgStep(fromBackward ? 3 : 0, { instant: fromBackward });
+    } else if (currentSlide === 4) {
+      applySaOpStep(fromBackward ? SA_OP_CONFIGS.length - 1 : 0, { instant: fromBackward });
+    }
+  }
+
+  // PowerPoint-style step-forward / step-backward on keyboard arrows & Space
+  function stepForward() {
+    if (currentSlide === 1 && p1BgStep < 3) {
+      applyP1BgStep(p1BgStep + 1);
+    } else if (currentSlide === 4 && saOpStep < SA_OP_CONFIGS.length - 1) {
+      applySaOpStep(saOpStep + 1);
+    } else if (currentSlide < TOTAL_SLIDES - 1) {
+      goToSlide(currentSlide + 1);
+    }
+  }
+
+  function stepBackward() {
+    if (currentSlide === 1 && p1BgStep > 0) {
+      applyP1BgStep(p1BgStep - 1, { instant: true });
+    } else if (currentSlide === 4 && saOpStep > 0) {
+      applySaOpStep(saOpStep - 1, { instant: true });
+    } else if (currentSlide > 0) {
+      goToSlide(currentSlide - 1, { fromBackward: true });
     }
   }
 
@@ -409,9 +602,10 @@
   document.addEventListener("DOMContentLoaded", () => {
     fitStage();
     initVitGrid();
-    applyVitStep(0);
+    applyP1BgStep(0, { instant: true });
+    initSaSlide8();
+    applySaOpStep(0, { instant: true });
 
-    // Nav dots
     const dotsWrap = document.getElementById("navDots");
     if (dotsWrap) {
       for (let i = 0; i < TOTAL_SLIDES; i++) {
@@ -424,54 +618,55 @@
       }
     }
 
+    // Bottom dock buttons jump directly between whole pages
     document.getElementById("prevSlideBtn")?.addEventListener("click", () => goToSlide(currentSlide - 1));
     document.getElementById("nextSlideBtn")?.addEventListener("click", () => goToSlide(currentSlide + 1));
 
-    // Slide 2 controls
-    document.querySelectorAll("#vitStepTabs .step-tab").forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        applyVitStep(idx);
-        startVitLoop();
-      });
+    // Slide 2 unified visual stage manual controls
+    document.querySelectorAll("#p1BgTabs .step-tab").forEach((btn, idx) => {
+      btn.addEventListener("click", () => applyP1BgStep(idx));
     });
-    const vitPlayBtn = document.getElementById("vitPlayBtn");
-    vitPlayBtn?.addEventListener("click", () => {
-      vitPlaying = !vitPlaying;
-      vitPlayBtn.textContent = vitPlaying ? "⏸ 暂停循环" : "▶ 自动循环";
-      if (vitPlaying) startVitLoop();
-      else stopVitLoop();
+    document.getElementById("p1BgReplayBtn")?.addEventListener("click", () => applyP1BgStep(p1BgStep));
+    document.getElementById("p1BgNextBtn")?.addEventListener("click", () => {
+      if (p1BgStep < 3) applyP1BgStep(p1BgStep + 1);
+      else goToSlide(2);
     });
 
-    // Slide 3 controls
-    document.querySelectorAll("#swapModeTabs .step-tab").forEach((btn, idx) => {
-      btn.addEventListener("click", () => {
-        swapCaseIdx = idx;
-        swapStartTs = performance.now();
-        lastSettledState = null;
-        updateSwapUI(swapCaseIdx, !swapPlaying);
-      });
+    // Slide 5 (SA operators) manual controls
+    document.querySelectorAll("#saOpTabs .step-tab").forEach((btn, idx) => {
+      btn.addEventListener("click", () => applySaOpStep(idx));
     });
-    const swapPlayBtn = document.getElementById("swapPlayBtn");
-    swapPlayBtn?.addEventListener("click", () => {
-      swapPlaying = !swapPlaying;
-      swapPlayBtn.textContent = swapPlaying ? "⏸ 暂停循环" : "▶ 循环播放";
-      swapStartTs = performance.now();
-      lastSettledState = null;
+    document.querySelectorAll(".sa-op-card").forEach((card, idx) => {
+      card.addEventListener("click", () => applySaOpStep(idx));
+    });
+    document.getElementById("saOpReplayBtn")?.addEventListener("click", () => applySaOpStep(saOpStep));
+    document.getElementById("saOpNextBtn")?.addEventListener("click", () => {
+      if (saOpStep < SA_OP_CONFIGS.length - 1) applySaOpStep(saOpStep + 1);
+      else goToSlide(5);
     });
 
+    // Keyboard steps through page animations first, just like PowerPoint!
     document.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
-        goToSlide(currentSlide + 1);
+        stepForward();
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
         e.preventDefault();
-        goToSlide(currentSlide - 1);
+        stepBackward();
       }
     });
 
-    goToSlide(0);
-    startVitLoop();
-    requestAnimationFrame(renderSwapLoop);
+    const initHash = parseInt(window.location.hash.replace("#", ""), 10);
+    const startIdx = Number.isFinite(initHash) && initHash >= 1 && initHash <= TOTAL_SLIDES ? initHash - 1 : 0;
+    goToSlide(startIdx);
+    window.addEventListener("hashchange", () => {
+      const h = parseInt(window.location.hash.replace("#", ""), 10);
+      if (Number.isFinite(h) && h >= 1 && h <= TOTAL_SLIDES && h - 1 !== currentSlide) {
+        goToSlide(h - 1);
+      }
+    });
+    window.deckCtrl = { goToSlide, stepForward, stepBackward, applyP1BgStep, applySaOpStep };
+    requestAnimationFrame(renderSwapCanvas);
     tryRenderMath();
   });
 })();

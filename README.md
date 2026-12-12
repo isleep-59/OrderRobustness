@@ -2,6 +2,45 @@
 
 这个项目从模型原本识别正确的图片出发，保持所有图像块的像素内容不变，只改变少量块的位置，检查预测是否会翻转。它测量的是给定搜索预算下发现的弱点；搜索没有找到攻击，不等于已经证明模型鲁棒。
 
+## CSE5025 组合优化课程项目快速复现（同 NAS 服务器开箱即用）
+
+组员在挂载了 `/data/nas-hdd` 的实验室服务器上 `git clone` 后，无需额外拷贝数据集（清单 `datasets/manifests/course_deit_tiny_clean_100.json` 已指向全员可读的 NAS ImageNet-1K 验证集路径）：
+
+```bash
+pip install -r requirements.txt
+pytest tests/ -q
+
+MANIFEST=datasets/manifests/course_deit_tiny_clean_100.json
+OUT=./outputs/course_repro
+
+# 1. 快速冒烟验证（前 5 张图跑通 6 个求解器的 Problem A K=16 与 Problem B）
+python experiments/course_project_benchmark.py \
+  --manifest "$MANIFEST" --max-samples 5 --stage main --K 16 --Q 2000 \
+  --device cuda:0 --output-dir "$OUT/smoke5" --resume
+
+# 2. 完整 100 张图主实验（Problem A K=16 + Problem B + 主方法多随机种子）
+python experiments/course_project_benchmark.py \
+  --manifest "$MANIFEST" --max-samples 100 --stage main --K 16 --Q 2000 \
+  --extra-seeds 43 44 --device cuda:0 --output-dir "$OUT/main100" --resume
+
+# 3. 50 张图多网格可扩展性（N = 49, 196, 784）与 K=0..32 半径扫描
+python experiments/course_project_benchmark.py \
+  --manifest "$MANIFEST" --max-samples 50 --stage scalability \
+  --patch-sizes 32 16 8 --K 16 --Q 2000 --device cuda:0 --output-dir "$OUT/scale50" --resume
+
+python experiments/course_project_benchmark.py \
+  --manifest "$MANIFEST" --max-samples 50 --stage k_sweep \
+  --radii 0 2 4 8 12 16 24 32 --Q 2000 --device cuda:0 --output-dir "$OUT/ksweep50" --resume
+
+# 4. 一键汇总统计检验表格、报告 6 线图、PPT 精简 4 线图及四联真图案例
+python experiments/course_project_plots.py \
+  --record-dirs "$OUT/main100" "$OUT/scale50" "$OUT/ksweep50" \
+  --K 16 --seed 42 --render-cases 6 --device cuda:0 --output-dir "$OUT/plots"
+```
+
+- 已有跑完定稿的图表与统计大表可直接查看 [`slides/exp_results/README.md`](slides/exp_results/README.md) 与 [`slides/exp_results/tables.md`](slides/exp_results/tables.md)。
+- 第一位主讲交互动画幻灯片位于 [`slides/part1_slides/index.html`](slides/part1_slides/index.html)（浏览器直接打开即可）。
+
 - **Problem A**：给定错位块数上限 `K`，在最多 `Q` 次搜索前向内最大化“其他类别最大 logit − 真值 logit”。
 - **Problem B**：在整个可动区域内搜索尽量小的成功错位数 `k*`，不使用 Problem A 的 `K` 上限。没有找到攻击时保存 `null`，统计时作为 `+inf`，保留在完整分母里。
 - **区域**：`global` 全图；`background_only` 锁住全部前景；`object_only` 只移动前景。

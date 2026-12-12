@@ -26,6 +26,12 @@ def test_cache_environment_only_existing_and_never_overrides(tmp_path, monkeypat
     assert "MPLCONFIGDIR" not in os.environ
     assert not (root / "matplotlib").exists()
 
+    # Shared NAS cache owned by another user (read-only) must fall back cleanly.
+    monkeypatch.delenv("HF_HOME")
+    monkeypatch.setattr(os, "access", lambda p, mode: False)
+    configure_cache_env(root)
+    assert "HF_HOME" not in os.environ
+
 
 def test_reproducible_seeds():
     rng = seed_everything(42)
