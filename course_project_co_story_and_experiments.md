@@ -1,4 +1,4 @@
-# CSE5025 组合优化课程项目方案：故事线重构、数学建模与极简补实验指南
+# 组合优化课程项目方案：故事线重构、数学建模与极简补实验指南
 
 > **对应课程要求**：[Presentation Requirement.pdf](./slides/Presentation%20Requirement.pdf)（英文技术报告 10+2 分 + 7 分钟不超 10 页 PPT 答辩 10 分）  
 > **核心定位**：剥离冗长的深度学习可解释性铺垫，将原有探索性工作重构为一个**目标明确、边界清晰、算法与问题结构深度咬合的大规模黑盒置换组合优化问题（Bounded Black-Box Permutation Optimization）**。
