@@ -12,13 +12,13 @@ import yaml
 
 
 def configure_cache_env(nas_cache_root="/data/nas-hdd/wangshijie/CorrectivePermutation/cache"):
-    """Use existing NAS cache directories without creating or overriding any."""
+    """Use existing writable NAS cache directories without creating or overriding any."""
     for variable, directory in (
         ("HF_HOME", "huggingface"), ("TORCH_HOME", "torch"),
         ("MPLCONFIGDIR", "matplotlib"),
     ):
         path = Path(nas_cache_root) / directory
-        if path.is_dir():
+        if path.is_dir() and os.access(path, os.W_OK):
             os.environ.setdefault(variable, str(path))
 
 

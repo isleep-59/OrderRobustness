@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>视觉模型空间鲁棒性探究 — Part 1 背景与数学建模</title>
+  <title>视觉模型空间鲁棒性探究 — 完整汇报 Slides (Part 1–3)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
@@ -15,352 +15,344 @@
     <div class="stage-holder" id="stageHolder">
       <div class="deck-stage">
 
-        <!-- ==================== SLIDE 1: 封面 ==================== -->
-        <section class="slide cover-slide active" data-slide="0">
+        <!-- ==================== SLIDE 1: 极简视觉封面 ==================== -->
+        <section class="slide p1-cover-slide active" data-slide="0">
           <div class="cover-topbar">
             <div class="course-tag">CSE5025 · 组合优化课程项目汇报</div>
-            <div class="cover-top-pills">
-              <span class="meta-chip">模型：DeiT-T/16 ($N=196$ Patches)</span>
-              <span class="meta-chip">数据：ImageNet-1K</span>
-              <span class="meta-chip">黑盒预算：$Q = 2000$ 次推理/图</span>
-            </div>
+            <span class="page-num">01 / 11</span>
           </div>
 
-          <div class="cover-hero-grid">
-            <!-- Left: Title + Crystal-clear Research Question + 3 Key Highlights -->
-            <div class="cover-left-col">
-              <div>
-                <h1 class="cover-h1">视觉模型空间鲁棒性探究</h1>
-                <p class="cover-en-sub">Worst-Case Spatial Robustness via Bounded Patch Permutation Optimization</p>
-              </div>
-
-              <div class="rq-focus-card">
-                <div class="rq-badge">核心研究问题 · Research Question</div>
-                <p class="rq-intro">
-                  将模型<strong>原本识别正确</strong>的图片切成 $N=196$ 个拼图块，<strong>不修改任何像素</strong>，在有限推理次数 $Q$ 内：
-                </p>
-                <div class="rq-questions">
-                  <div class="rq-q-item">
-                    <span class="rq-q-num">问题 A</span>
-                    <span>最多只准调换 <strong>$K$ 个块</strong>的位置，如何搜出让模型彻底分错的<strong>最坏排列</strong>？</span>
-                  </div>
-                  <div class="rq-q-item rq-b">
-                    <span class="rq-q-num">问题 B</span>
-                    <span><strong>最少只需调换几个块（$k^*$）</strong>，就能让模型的分类结果发生逆转？</span>
-                  </div>
+          <div class="p1-cover-main">
+            <!-- Left: Big Title + 3 Keyword Anchors + Clean 3-Person Roster -->
+            <div class="p1-cover-left">
+              <div class="p1-title-block">
+                <h1 class="p1-h1">视觉模型空间鲁棒性探究</h1>
+                <p class="p1-en">Worst-Case Spatial Robustness via Bounded Patch Permutation</p>
+                <div class="p1-key-tags">
+                  <span class="p1-ktag blue">0 像素修改</span>
+                  <span class="p1-ktag cyan">14×14 拼图重排</span>
+                  <span class="p1-ktag red">离散 0-1 组合优化</span>
                 </div>
               </div>
 
-              <div class="cover-kpi-row">
-                <div class="cover-kpi">
-                  <div class="kpi-val">0 像素修改</div>
-                  <div class="kpi-lbl">保留原图全部块内容<br />仅改变空间排列位置</div>
+              <div class="p1-team-list">
+                <div class="p1-team-row active">
+                  <span class="p1-t-idx">01</span>
+                  <span class="p1-t-name">王士榤</span>
+                  <span class="p1-t-role">问题背景 · 0-1 规划建模 · 复杂度分析</span>
                 </div>
-                <div class="cover-kpi accent-red">
-                  <div class="kpi-val">仅换 2 / 196 块</div>
-                  <div class="kpi-lbl">99% 画面原封不动<br />即可击穿高置信度识别</div>
+                <div class="p1-team-row">
+                  <span class="p1-t-idx">02</span>
+                  <span class="p1-t-name">毕梓煊</span>
+                  <span class="p1-t-role">单链局部搜索 · 保界模拟退火 (SA)</span>
                 </div>
-                <div class="cover-kpi accent-blue">
-                  <div class="kpi-val">$9.35 \times 10^{35}$</div>
-                  <div class="kpi-lbl">$K=16$ 时的可行排列数<br />需在 2000 次查询内求解</div>
+                <div class="p1-team-row">
+                  <span class="p1-t-idx">03</span>
+                  <span class="p1-t-name">汪鑫</span>
+                  <span class="p1-t-role">种群演化 · 稀疏混合遗传算法与实证</span>
                 </div>
               </div>
             </div>
 
-            <!-- Right: Real Visual Proof + Contrast Takeaways -->
-            <div class="cover-visual-card">
-              <div class="cover-vis-header">
-                <span>真实案例直观展示（ImageNet 验证集）</span>
-                <span class="vis-tag">仅 1 对块互换 ($k^*=2$)</span>
+            <!-- Right: Pure High-Impact Visual Hook (No Paragraphs) -->
+            <div class="p1-hero-showcase">
+              <div class="p1-hero-head">
+                <span>DeiT-T/16 · ImageNet 真实样本</span>
+                <span class="vis-tag">196 块仅对调 2 块 ($k^* = 2$)</span>
               </div>
 
-              <div class="cover-pair">
-                <div class="cover-img-box">
-                  <div class="cover-img-wrap">
+              <div class="p1-hero-pair">
+                <div class="p1-hero-fig">
+                  <div class="p1-img-frame">
                     <img src="assets/collie_clean_224.png" alt="原图" />
                   </div>
-                  <span class="pred-pill ok">原图：Border collie · 75.1% ✓</span>
+                  <span class="pred-pill ok big">Border collie · 75.1% ✓</span>
                 </div>
 
-                <div class="cover-arrow">
-                  <span>仅对调 2 块</span>
-                  <svg width="42" height="18" viewBox="0 0 42 18" fill="none">
-                    <path d="M2 9H36M36 9L29 2.5M36 9L29 15.5" stroke="#dc2626" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+                <div class="p1-hero-mid">
+                  <span class="p1-mid-top">仅换 1 对块</span>
+                  <svg width="56" height="24" viewBox="0 0 56 24" fill="none">
+                    <path d="M3 12H49M49 12L40 4M49 12L40 20" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
                   </svg>
-                  <span style="color:#64748b;font-weight:700;">99% 未动</span>
+                  <span class="p1-mid-bot">99% 画面未动</span>
                 </div>
 
-                <div class="cover-img-box">
-                  <div class="cover-img-wrap bad">
+                <div class="p1-hero-fig">
+                  <div class="p1-img-frame bad">
                     <img src="assets/collie_worst_k2_224.png" alt="仅对调2块" />
                     <div class="patch-marker" style="top:calc(200%/14);left:calc(400%/14);"></div>
                     <div class="patch-marker" style="top:calc(900%/14);left:calc(600%/14);"></div>
                   </div>
-                  <span class="pred-pill err">重排：Appenzeller · 31.9% ✗</span>
+                  <span class="pred-pill err big">Appenzeller · 31.9% ✗</span>
                 </div>
               </div>
-
-              <div class="cover-contrast-list">
-                <div class="contrast-row">
-                  <span class="c-tag cyan">随机打乱对照</span>
-                  <span>随机移动 16 个块，平均准确率仍达 <strong>94.2%</strong> —— 随机测试掩盖了脆弱性</span>
-                </div>
-                <div class="contrast-row">
-                  <span class="c-tag amber">涂灰遮挡对照</span>
-                  <span>把右侧这 2 个红框块直接涂灰抹除，仍以 <strong>71.2% 分对</strong> —— 纯属位置错配所致</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="roadmap-bar">
-            <div class="roadmap-item current">
-              <div class="roadmap-step">Part 01 · 组员 1（当前主讲）</div>
-              <div class="roadmap-name">研究背景、0-1 规划建模与复杂度</div>
-              <div class="roadmap-desc">ViT Token 机制 · 随机打乱误区 · 置换矩阵规划与 QAP 归约</div>
-            </div>
-            <div class="roadmap-item">
-              <div class="roadmap-step">Part 02 · 组员 2</div>
-              <div class="roadmap-name">单链局部搜索：模拟退火 (SA)</div>
-              <div class="roadmap-desc">保界稀疏三算子邻域设计与 Metropolis 退火降温跳出局部极值</div>
-            </div>
-            <div class="roadmap-item">
-              <div class="roadmap-step">Part 03 · 组员 3</div>
-              <div class="roadmap-name">种群演化：稀疏混合遗传算法</div>
-              <div class="roadmap-desc">不相交交换环无损交叉、局部剪枝精修与双路线多维实证对比</div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== SLIDE 2: ViT Patch -> Token 分类动画 ==================== -->
-        <section class="slide" data-slide="1">
+        <!-- ==================== SLIDE 2: 背景机制 + 交换动画 + 问题定义 ==================== -->
+        <section class="slide p1-tight-slide" data-slide="1">
           <div class="slide-top">
-            <span class="section-pill">01 问题背景 · 现代视觉模型输入机制</span>
-            <span class="page-num">02 / 07</span>
+            <span class="section-pill">01 问题背景与定义 · 王士榤</span>
+            <span class="page-num">02 / 11</span>
           </div>
-          <h2 class="slide-title">为什么图像块顺序很重要？ViT 以 Patch 作为基本 Token 单位</h2>
-          <p class="slide-lead">
-            现代视觉模型大多基于 <strong>Transformer</strong> 构建。由于 Transformer 处理的基本数据单位是离散 <strong>Token</strong>，标准做法是将图片划分为一个个小 <strong>Patch</strong>，每个 Patch 作为一个 Token 送入模型完成分类。
-          </p>
+          <h2 class="slide-title">ViT 图像块机制：从“随机打乱假象”到最坏空间鲁棒性</h2>
 
           <div class="slide-body">
             <div class="anim-toolbar">
-              <div class="step-tabs" id="vitStepTabs">
-                <button class="step-tab active">① 原始图像输入</button>
-                <button class="step-tab">② 划分为不重叠小 Patch</button>
-                <button class="step-tab">③ 展平为 Token 序列 (+位置编码)</button>
-                <button class="step-tab">④ ViT 自注意力分类输出</button>
+              <div class="step-tabs" id="p1BgTabs">
+                <button class="step-tab active">① ViT 切块 → Token</button>
+                <button class="step-tab">② 随机打乱 A (8 块 ✓)</button>
+                <button class="step-tab">③ 随机打乱 B (8 块 ✓)</button>
+                <button class="step-tab">④ 特定对调 2 块 (✗) + 新定义</button>
               </div>
-              <button class="ctrl-btn" id="vitPlayBtn">⏸ 暂停循环</button>
+              <div class="anim-actions">
+                <button class="ctrl-btn" id="p1BgReplayBtn">↻ 重播</button>
+                <button class="ctrl-btn primary" id="p1BgNextBtn">下一步 ▶</button>
+              </div>
             </div>
 
-            <div class="vit-stage-grid">
-              <!-- Left: Image splitting into patches -->
-              <div class="panel-card">
-                <div class="panel-label">
-                  <span>STEP 1–2 · 图像网格切分</span>
-                  <span style="color:#2563eb;">224×224 px</span>
-                </div>
-                <div class="patch-demo-wrap">
-                  <div class="patch-grid-4x4" id="vitGrid4x4"></div>
-                  <p class="grid-note">
-                    动画以 $4\times 4$ 示意切块过程；<br />
-                    标准 <strong>DeiT-T/16</strong> 切分为 <strong>$14\times 14 = 196$</strong> 个 $16\times 16$ Patch
-                  </p>
-                </div>
+            <!-- Stage A (Step 0): Pure Visual ViT Patch -> Token -> Self-Attention -> Class Diagram -->
+            <div class="p1-vit-visual" id="p1StageVit">
+              <div class="p1-vit-card">
+                <div class="p1-vc-tag">1. 图像切分网格</div>
+                <div class="patch-grid-4x4 split" id="vitGrid4x4"></div>
+                <div class="p1-vc-pill">$14 \times 14 = 196$ Patches</div>
               </div>
 
-              <!-- Center: Token stream & ViT encoder -->
-              <div class="panel-card">
-                <div class="panel-label">
-                  <span>STEP 3 · Patch 序列化为 Token + 位置编码</span>
-                  <span style="color:#2563eb;">$N = 196$ Tokens</span>
+              <div class="p1-big-arr">→</div>
+
+              <div class="p1-vit-card center">
+                <div class="p1-vc-tag">2. Patch = Token + 槽位位置编码 $\text{Pos}_i$</div>
+                <div class="token-strip-wrap lit" style="width:100%;">
+                  <div class="token-row" id="vitTokenRow"></div>
                 </div>
-                <div class="token-flow-box">
-                  <div class="token-strip-wrap" id="vitTokenWrap">
-                    <div style="font-size:12.5px;font-weight:700;color:#334155;text-align:center;">
-                      每个图像小块映射为一个 Token 向量，并绑定槽位位置编码 $\text{Pos}_i$
-                    </div>
-                    <div class="token-row" id="vitTokenRow"></div>
-                  </div>
-
-                  <div style="text-align:center;color:#2563eb;font-size:13px;font-weight:800;">
-                    ↓ 输入 Transformer 编码器进行全局交互 ↓
-                  </div>
-
-                  <div class="vit-encoder-box" id="vitEncoderBox">
-                    <div class="vit-encoder-title">Vision Transformer (DeiT-T/16 · 12 Layers)</div>
-                    <div class="vit-encoder-sub">Multi-Head Self-Attention 全局计算任意两个位置 Token 之间的配对特征交互</div>
-                    <div class="attn-layers">
-                      <span class="attn-pill">Patch Embedding</span>
-                      <span class="attn-pill">12× Self-Attention + MLP</span>
-                      <span class="attn-pill">[CLS] Linear Head</span>
-                    </div>
+                <div class="p1-down-tag">↓ 全局配对交互 ↓</div>
+                <div class="vit-encoder-box lit" style="width:100%;">
+                  <div class="vit-encoder-title">Vision Transformer (DeiT-T/16)</div>
+                  <div class="attn-layers">
+                    <span class="attn-pill">Patch Embed</span>
+                    <span class="attn-pill">12× Self-Attention</span>
+                    <span class="attn-pill">[CLS] Head</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Right: Classification result -->
-              <div class="panel-card">
-                <div class="panel-label">
-                  <span>STEP 4 · 模型分类输出</span>
-                  <span style="color:#059669;">Top-3 概率</span>
-                </div>
-                <div class="cls-output-box" id="vitOutputBox">
+              <div class="p1-big-arr">→</div>
+
+              <div class="p1-vit-card">
+                <div class="p1-vc-tag">3. Top-3 分类概率</div>
+                <div class="cls-output-box lit" style="width:100%;" id="vitOutputBox">
                   <div class="prob-item top">
                     <div class="prob-head">
-                      <span>Border collie (边牧)</span>
+                      <span>Border collie</span>
                       <span style="color:#059669;font-family:'JetBrains Mono',monospace;">75.1%</span>
                     </div>
-                    <div class="prob-bar-bg"><div class="prob-bar-fill"></div></div>
+                    <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:75.1%;"></div></div>
                   </div>
                   <div class="prob-item">
                     <div class="prob-head">
                       <span>collie</span>
                       <span style="font-family:'JetBrains Mono',monospace;">6.3%</span>
                     </div>
-                    <div class="prob-bar-bg"><div class="prob-bar-fill"></div></div>
+                    <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:6.3%;"></div></div>
                   </div>
                   <div class="prob-item">
                     <div class="prob-head">
                       <span>Cardigan</span>
                       <span style="font-family:'JetBrains Mono',monospace;">4.7%</span>
                     </div>
-                    <div class="prob-bar-bg"><div class="prob-bar-fill"></div></div>
+                    <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:4.7%;"></div></div>
                   </div>
-                  <div class="verdict-tag">✓ 原始顺序下高置信度分类正确</div>
+                  <div class="verdict-tag">✓ 原始顺序高置信度分对</div>
                 </div>
               </div>
             </div>
-          </div>
-        </section>
 
-        <!-- ==================== SLIDE 3: 随机打乱循环动画 vs 脆弱边界 ==================== -->
-        <section class="slide" data-slide="2">
-          <div class="slide-top">
-            <span class="section-pill">01 问题背景 · 空间鲁棒性评估误区</span>
-            <span class="page-num">03 / 07</span>
-          </div>
-          <h2 class="slide-title">过去研究看“随机打乱不掉点”就认为鲁棒，但随机平均 $\neq$ 脆弱边界</h2>
-          <p class="slide-lead">
-            在空间鲁棒性子领域，过去常将 Patch <strong>随机打乱</strong> 再喂给分类模型，看到预测大概率不变便断言模型对块顺序鲁棒；但<strong>随机平均情况无法暴露真实的最坏脆弱边界</strong>。
-          </p>
-
-          <div class="slide-body">
-            <div class="sim-card">
-              <div class="anim-toolbar" style="padding:6px 10px;background:#ffffff;">
-                <div class="step-tabs" id="swapModeTabs">
-                  <button class="step-tab active">交换方式 ①：随机打乱 8 块 (结果不变 ✓)</button>
-                  <button class="step-tab">交换方式 ②：随机打乱 8 块 (结果不变 ✓)</button>
-                  <button class="step-tab">交换方式 ③：特定对调 2 块 (彻底分错 ✗)</button>
-                </div>
-                <button class="ctrl-btn" id="swapPlayBtn">⏸ 暂停循环</button>
-              </div>
-
-              <div class="sim-grid">
-                <div class="sim-ref-box">
-                  <div style="font-size:12px;font-weight:800;color:#64748b;">原图基准 (0 块移动)</div>
-                  <img src="assets/collie_clean_224.png" alt="Clean Reference" />
-                  <span class="pred-pill ok" style="font-size:12px;">Border collie · 75.1%</span>
+            <!-- Stage B (Steps 1..3): Live Swap Simulator + Visual Controls + 4-Pill Definition -->
+            <div class="p1-swap-visual" id="p1StageSwap" style="display:none;">
+              <div class="p1-swap-bench">
+                <!-- Col 1: Clean Reference -->
+                <div class="p1-ref-card">
+                  <div class="p1-mini-lbl">原图基准 ($k = 0$)</div>
+                  <img src="assets/collie_clean_224.png" alt="原图" />
+                  <span class="pred-pill ok">Border collie · 75.1% ✓</span>
                 </div>
 
-                <div class="sim-canvas-stage">
-                  <canvas id="swapCanvas" width="448" height="448"></canvas>
-                  <div class="swap-explain">
-                    <span class="swap-mode-badge cyan" id="swapModeBadge">随机打乱测试 ① · 移动 8 个块</span>
-                    <div class="swap-detail-title" id="swapDetailTitle">随机交换方式 A（8 Patches）</div>
-                    <div class="swap-detail-desc" id="swapDetailDesc">
-                      随机抽取 8 个 Patch 组成轮换打乱位置，其余块保持不动，送入 DeiT-T/16 分类。
+                <!-- Col 2: Live Animated Canvas + Real-time Output -->
+                <div class="p1-live-bench">
+                  <div class="p1-canvas-col">
+                    <span class="swap-mode-badge cyan" id="swapModeBadge">随机打乱 A · 8 块</span>
+                    <canvas id="swapCanvas" width="448" height="448"></canvas>
+                  </div>
+                  <div class="p1-live-meter">
+                    <div class="sim-result-card" id="simResultCard">
+                      <div class="p1-mini-lbl">DeiT-T/16 实时预测</div>
+                      <div class="sim-status-banner" id="simStatusBanner">✓ 与原图一致</div>
+                      <div id="simProbList" style="display:flex;flex-direction:column;gap:8px;"></div>
                     </div>
                   </div>
                 </div>
 
-                <div class="sim-result-card" id="simResultCard">
-                  <div style="font-size:12px;font-weight:800;color:#64748b;">DeiT-T/16 实时分类结果</div>
-                  <div class="sim-status-banner" id="simStatusBanner">✓ 分类结果与原图保持一致</div>
-                  <div id="simProbList" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <!-- Col 3: Direct Data Contrast Proving Random Average != Worst-Case Boundary -->
+                <div class="p1-evidence-col">
+                  <div class="p1-data-compare-card" id="p1DataCompareBox">
+                    <div class="p1-dc-head">
+                      <span>DeiT-T/16 实测准确率对比</span>
+                      <span class="p1-ev-tag cyan">同为 $K = 16$ 块上限</span>
+                    </div>
+
+                    <div class="p1-dc-row">
+                      <div class="p1-dc-meta">
+                        <span>随机打乱平均 <sup class="p1-cite-sup">[1]</sup></span>
+                        <strong class="cyan-txt">94.2%</strong>
+                      </div>
+                      <div class="p1-dc-track">
+                        <div class="p1-dc-fill cyan" style="width:94.2%;"></div>
+                      </div>
+                      <div class="p1-cite-line" title='[1] Naseer et al., "Intriguing Properties of Vision Transformers", NeurIPS 2021'>
+                        [1] Naseer et al., <em>"Intriguing Properties of Vision..."</em>, NeurIPS 2021.
+                      </div>
+                    </div>
+
+                    <div class="p1-dc-row worst-row">
+                      <div class="p1-dc-meta">
+                        <span><strong>最坏排列边界</strong> <small>(定向搜索)</small></span>
+                        <strong class="red-txt">38.0%</strong>
+                      </div>
+                      <div class="p1-dc-track">
+                        <div class="p1-dc-fill red" style="width:38.0%;"></div>
+                      </div>
+                    </div>
+
+                    <div class="p1-dc-chips">
+                      <span class="p1-dc-chip red">准确率断崖暴跌 $-56.2\%$</span>
+                      <span class="p1-dc-chip">21% 样本仅换 2 块即错</span>
+                    </div>
+                  </div>
+
+                  <div class="p1-verdict-card" id="p1VerdictBox">
+                    <div class="p1-circle-wrap">
+                      <svg class="p1-circle-svg" viewBox="0 0 340 68" fill="none" preserveAspectRatio="none">
+                        <path d="M14 35C12 13 88 5 174 6C262 7 330 15 329 35C328 55 256 63 168 62C78 61 13 52 20 30" stroke="#dc2626" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 3"/>
+                      </svg>
+                      <div class="p1-verdict-main">随机平均 $\neq$ 最坏脆弱边界！</div>
+                    </div>
+                    <div class="p1-verdict-tags">
+                      <span>随机采样 $\approx$ 撞不中弱点</span>
+                      <span>→</span>
+                      <strong>最坏搜索 = 真实鲁棒下界</strong>
+                    </div>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div class="cite-insight-row">
-              <div class="cite-card">
-                <div class="cite-ref">文献对照 · Naseer et al., "Intriguing Properties of Vision Transformers", NeurIPS 2021</div>
-                <div class="cite-text">
-                  既有工作通过<strong>随机打乱 Patch</strong> 发现 ViT 分类精度下降很小，据此认为 ViT 对空间排列不敏感。我们在 <code>DeiT-T/16</code> 上实测<strong>随机打乱 $K=16$ 个块时平均准确率仍高达 94.2%</strong>（即使随机打乱 $K=32$ 个块也仍有 <strong>88.0%</strong>）。
+              <!-- Bottom 4 Keyword Definition Badges (Replaces entire old Slide 4!) -->
+              <div class="p1-def-strip" id="p1DefStrip">
+                <div class="p1-def-pill">
+                  <span class="p1-dp-tag">约束 1</span>
+                  <div class="p1-dp-main">0 像素修改</div>
+                  <div class="p1-dp-sub">纯双射位置重排</div>
                 </div>
-              </div>
-
-              <div class="circled-callout-card">
-                <div class="hand-circle-wrap">
-                  <svg class="hand-circle-svg" viewBox="0 0 360 76" fill="none" preserveAspectRatio="none">
-                    <path d="M16 39C14 15 95 6 184 7C278 8 349 17 348 39C347 61 271 70 178 69C82 68 15 58 22 34" stroke="#dc2626" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="6 2"/>
-                  </svg>
-                  <div class="callout-main-text">随机平均情况 $\neq$ 模型的脆弱边界！</div>
+                <div class="p1-def-pill">
+                  <span class="p1-dp-tag">约束 2</span>
+                  <div class="p1-dp-main">错位上限 $k \le K$</div>
+                  <div class="p1-dp-sub">主实验 $K = 16 / 196$</div>
                 </div>
-                <div class="callout-sub-text">
-                  海量排列中随机采样撞上弱点的概率极低，必须通过<strong>最坏情况搜索</strong>才能测出真实安全下界
+                <div class="p1-def-pill">
+                  <span class="p1-dp-tag">约束 3</span>
+                  <div class="p1-dp-main">推理预算 $\le Q$</div>
+                  <div class="p1-dp-sub">$Q = 2,000$ 次前向/图</div>
+                </div>
+                <div class="p1-def-pill metric">
+                  <span class="p1-dp-tag">鲁棒性指标</span>
+                  <div class="p1-dp-main">$\text{ASR}\uparrow$ · 最少块数 $k^*\downarrow$</div>
+                  <div class="p1-dp-sub">攻破比例越高 / $k^*$ 越小越脆弱</div>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== SLIDE 4: 新定义、约束条件与 ASR ==================== -->
-        <section class="slide" data-slide="3">
+        <!-- ==================== SLIDE 3: 0-1 置换矩阵数学建模 ==================== -->
+        <section class="slide p1-tight-slide" data-slide="2">
           <div class="slide-top">
-            <span class="section-pill">01 问题背景 · 空间鲁棒性的严格量化定义</span>
-            <span class="page-num">04 / 07</span>
+            <span class="section-pill">02 数学建模 · 王士榤</span>
+            <span class="page-num">03 / 11</span>
           </div>
-          <h2 class="slide-title">新定义：给定块数与推理预算下，最少/最坏块交换能攻破多少样本？</h2>
-          <p class="slide-lead">
-            <strong>不修改任何像素内容</strong>，仅对调给定数量 Patch 的位置使预测彻底分错：模型在给定计算预算下能防御住多少比例、或需要多小的块改动就会崩溃，直接定义了它的空间鲁棒性。
-          </p>
+          <h2 class="slide-title">数学建模：以 0-1 置换矩阵为变量的非线性整数规划</h2>
 
           <div class="slide-body">
-            <div class="def-top-visual">
-              <img class="four-panel-img" src="assets/case_collie_4panel.png" alt="四联对照实测" />
-              <div class="def-key-box">
-                <div class="def-quote">
-                  “同位置涂灰遮挡 (c) 仍以 71.2% 识别正确，仅把这 2 个块互换位置 (d) 却彻底分错！”
+            <div class="p1-math-grid">
+              <!-- Left: Visual Permutation Matrix + 3 Clean Keyword Formulas -->
+              <div class="p1-math-card">
+                <div class="p1-mc-head">
+                  <span>1. 决策变量：$0\text{-}1$ 置换矩阵 $X \in \{0,1\}^{N\times N}$</span>
+                  <span class="p1-mc-chip">$P_X = X \cdot P_{\text{orig}}$</span>
                 </div>
-                <p class="def-note">
-                  排除了“关键物体像素被抹除”的因素——分类崩溃完全来自<strong>少量 Patch 空间位置错配引发的恶性注意力干扰</strong>。
-                </p>
-              </div>
-            </div>
 
-            <div class="def-cards-grid">
-              <div class="spec-card">
-                <div class="spec-card-head">
-                  <span class="spec-badge">硬约束条件</span>
-                  <span>搜索过程的三大边界限制</span>
-                </div>
-                <div class="spec-list">
-                  <div class="spec-row">
-                    <div class="spec-row-title">① 像素完全守恒 + Patch 移动数量上限 $K$</div>
-                    <div class="spec-row-desc">所有块像素一字不改，仅作双射重排；离开原位的 Patch 总数严格 $\le K$（如主实验 $K=16/196$，91.8% 画面不动）。</div>
+                <div class="p1-big-matrix-box">
+                  <div class="p1-mat-eq">
+                    $$\underbrace{\begin{bmatrix}0 & \color{#dc2626}{\mathbf{1}} & 0 & 0\\ \color{#dc2626}{\mathbf{1}} & 0 & 0 & 0\\ 0 & 0 & 1 & 0\\ 0 & 0 & 0 & 1\end{bmatrix}}_{X} \begin{bmatrix}p_1\\p_2\\p_3\\p_4\end{bmatrix} = \begin{bmatrix}\color{#dc2626}{\mathbf{p_2}}\\\color{#dc2626}{\mathbf{p_1}}\\p_3\\p_4\end{bmatrix}$$
                   </div>
-                  <div class="spec-row">
-                    <div class="spec-row-title">② 黑盒模型前向推理次数预算 $Q$</div>
-                    <div class="spec-row-desc">不访问模型内部梯度，每张图最多只允许调用分类器推理 $Q = 2000$ 次（1 次推理 = 评估 1 张重排图像）。</div>
+                  <div class="p1-mat-legend">
+                    <span class="p1-ml-chip">对角线 $x_{ii}=1$：<strong>原位不动</strong></span>
+                    <span class="p1-ml-chip red">非对角 $x_{ij}=1$：<strong>块 $j \to$ 槽 $i$</strong></span>
+                  </div>
+                </div>
+
+                <div class="p1-c-pills">
+                  <div class="p1-cp-row">
+                    <span class="p1-cp-eq">$x_{ij} \in \{0, 1\}$</span>
+                    <span class="p1-cp-tag">0-1 二元指派</span>
+                  </div>
+                  <div class="p1-cp-row">
+                    <span class="p1-cp-eq">$\sum_{j=1}^N x_{ij} = 1,\;\; \sum_{i=1}^N x_{ij} = 1$</span>
+                    <span class="p1-cp-tag">一坑一块 · 双射守恒</span>
+                  </div>
+                  <div class="p1-cp-row">
+                    <span class="p1-cp-eq">$k(X) = N - \sum_{i=1}^N x_{ii}$</span>
+                    <span class="p1-cp-tag">错位块数计数</span>
                   </div>
                 </div>
               </div>
 
-              <div class="spec-card metric-card">
-                <div class="spec-card-head">
-                  <span class="spec-badge">最终评估指标</span>
-                  <span>如何量化模型的空间鲁棒性？</span>
+              <!-- Right: Nonlinear Margin Objective + Dual Problem Formulations -->
+              <div class="p1-math-card">
+                <div class="p1-mc-head">
+                  <span>2. 非线性网络目标与两类优化问题</span>
+                  <span class="p1-mc-chip">查询上限 $\le Q$</span>
                 </div>
-                <div class="spec-list">
-                  <div class="spec-row">
-                    <div class="spec-row-title">① 固定块数预算 $K$：攻击成功率 $\text{ASR}$（Attack Success Rate）</div>
-                    <div class="spec-row-desc">在预算 $(K, Q)$ 内成功使原本分类正确的图片预测翻错的百分比。<strong>$\text{ASR}$ 越高（防御率 $1-\text{ASR}$ 越低），模型越不鲁棒</strong>（$K=16$ 时随机仅 5.8%，最坏搜索达 <strong>68.0%</strong>）。</div>
+
+                <div class="p1-obj-visual">
+                  <div class="p1-ov-top">
+                    <span>分类逆转目标（错对分差 Margin）</span>
+                    <span class="p1-ov-flip">$\mathcal{L}(X) > 0 \iff \text{预测翻错 ✗}$</span>
                   </div>
-                  <div class="spec-row">
-                    <div class="spec-row-title">② 不锁死上限：逆转预测所需的最少交换块数 $k^*$</div>
-                    <div class="spec-row-desc">单张图从正确翻为错误所需移动的<strong>最小 Patch 数 $k^* \in \{2,\dots,N\}$</strong>。<strong>能用越少的块交换就改变结果（$k^*$ 越小），模型越脆弱</strong>。</div>
+                  <div class="p1-ov-eq">
+                    $$\mathcal{L}(X) = \max_{c \neq y} f(X P_{\text{orig}})_c - f(X P_{\text{orig}})_{y}$$
+                  </div>
+                </div>
+
+                <div class="p1-prob-box prob-a">
+                  <div class="p1-pb-top">
+                    <span class="sa-h-tag prob-a">Problem A</span>
+                    <strong>固定块数预算 $K$ · 最大化分类误差</strong>
+                    <span class="p1-pb-meta">主实验 $K = 16$</span>
+                  </div>
+                  <div class="p1-pb-eq">
+                    $$\max_{X \in \{0,1\}^{N\times N}} \; \mathcal{L}(X) \quad \text{s.t.} \;\; k(X) \le K$$
+                  </div>
+                </div>
+
+                <div class="p1-prob-box prob-b">
+                  <div class="p1-pb-top">
+                    <span class="sa-h-tag prob-b">Problem B</span>
+                    <strong>不锁死上限 · 最小翻转块数 $k^*$</strong>
+                    <span class="p1-pb-meta">$k^* \in \{2,\dots,N\}$</span>
+                  </div>
+                  <div class="p1-pb-eq">
+                    $$k^* = \min_{X \in \{0,1\}^{N\times N}} \; k(X) \quad \text{s.t.} \;\; \mathcal{L}(X) > 0$$
                   </div>
                 </div>
               </div>
@@ -368,227 +360,979 @@
           </div>
         </section>
 
-        <!-- ==================== SLIDE 5: 数学建模 (非线性 0-1 规划) ==================== -->
+        <!-- ==================== SLIDE 4: 复杂度、QAP 图解与求解路线选型 ==================== -->
+        <section class="slide p1-tight-slide" data-slide="3">
+          <div class="slide-top">
+            <span class="section-pill">03 复杂度与方法选型 · 王士榤</span>
+            <span class="page-num">04 / 11</span>
+          </div>
+          <h2 class="slide-title">复杂度与方法选型：组合爆炸、QAP 归约与常规方法局限</h2>
+
+          <div class="slide-body">
+            <!-- Top Half: Visual Scale Bars + Bipartite QAP Diagram -->
+            <div class="p1-comp-top">
+              <!-- Left: Combinatorial Explosion Visual Scale -->
+              <div class="p1-scale-card">
+                <div class="p1-sc-head">
+                  <span>有界错排空间 ($N = 196$)</span>
+                  <span class="p1-sc-eq">$|\mathcal{B}_K| = \sum_{k=0}^K \binom{N}{k} D_k$</span>
+                </div>
+                <div class="p1-bars-stack">
+                  <div class="p1-sbar-row">
+                    <span class="p1-sb-lbl">允许查询 $Q$</span>
+                    <div class="p1-sb-track"><div class="p1-sb-fill q" style="width:5%;"></div></div>
+                    <span class="p1-sb-num">$2 \times 10^{3}$</span>
+                  </div>
+                  <div class="p1-sbar-row">
+                    <span class="p1-sb-lbl">$K = 4$ (2 对)</span>
+                    <div class="p1-sb-track"><div class="p1-sb-fill" style="width:28%;"></div></div>
+                    <span class="p1-sb-num">$5.39 \times 10^{8}$</span>
+                  </div>
+                  <div class="p1-sbar-row">
+                    <span class="p1-sb-lbl">$K = 8$ (4.1%)</span>
+                    <div class="p1-sb-track"><div class="p1-sb-fill" style="width:56%;"></div></div>
+                    <span class="p1-sb-num">$6.97 \times 10^{17}$</span>
+                  </div>
+                  <div class="p1-sbar-row hi">
+                    <span class="p1-sb-lbl"><strong>$K = 16$ 主实验</strong></span>
+                    <div class="p1-sb-track"><div class="p1-sb-fill red" style="width:100%;"></div></div>
+                    <span class="p1-sb-num red">$9.35 \times 10^{35}$</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: QAP Visual Structural Equivalence Diagram (Replaces 4-row prose table!) -->
+              <div class="p1-qap-card">
+                <div class="p1-sc-head">
+                  <span>理论难度：归约自强 NP-hard 二次指派问题 (QAP)</span>
+                  <span class="report-note-badge">完整归约证明见报告</span>
+                </div>
+
+                <div class="p1-qap-visual">
+                  <!-- Left Box: Classic QAP -->
+                  <div class="p1-qap-side">
+                    <div class="p1-qs-title">经典 QAP（强 NP-hard）</div>
+                    <svg viewBox="0 0 220 96" class="p1-qap-svg">
+                      <rect x="8" y="10" width="66" height="24" rx="6" fill="#e2e8f0" stroke="#94a3b8" />
+                      <text x="41" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">工厂 u</text>
+                      <rect x="8" y="60" width="66" height="24" rx="6" fill="#e2e8f0" stroke="#94a3b8" />
+                      <text x="41" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#0f172a">工厂 v</text>
+
+                      <rect x="146" y="10" width="66" height="24" rx="6" fill="#dbeafe" stroke="#60a5fa" />
+                      <text x="179" y="26" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">地皮 i</text>
+                      <rect x="146" y="60" width="66" height="24" rx="6" fill="#dbeafe" stroke="#60a5fa" />
+                      <text x="179" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">地皮 j</text>
+
+                      <line x1="74" y1="22" x2="146" y2="22" stroke="#2563eb" stroke-width="2" />
+                      <line x1="74" y1="72" x2="146" y2="72" stroke="#2563eb" stroke-width="2" />
+                      <path d="M 41 34 Q 18 47 41 60" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3 2" />
+                      <path d="M 179 34 Q 202 47 179 60" fill="none" stroke="#d97706" stroke-width="1.8" stroke-dasharray="3 2" />
+                      <text x="110" y="16" text-anchor="middle" font-size="10" font-weight="800" fill="#2563eb">x_iu = 1</text>
+                      <text x="110" y="51" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">货运 A_uv × 距离 B_ij</text>
+                      <text x="110" y="88" text-anchor="middle" font-size="10" font-weight="800" fill="#2563eb">x_jv = 1</text>
+                    </svg>
+                    <div class="p1-qs-obj">目标：$\text{tr}(A X^\top B X)$</div>
+                  </div>
+
+                  <!-- Center Equivalence -->
+                  <div class="p1-qap-eq">
+                    <div class="p1-qe-sym">$\equiv$</div>
+                    <div class="p1-qe-lbl">同为置换矩阵 $X$<br />+ 两两配对耦合</div>
+                  </div>
+
+                  <!-- Right Box: Our Patch Problem -->
+                  <div class="p1-qap-side ours">
+                    <div class="p1-qs-title" style="color:#1d4ed8;">本文图像块置换问题</div>
+                    <svg viewBox="0 0 220 106" class="p1-qap-svg">
+                      <text x="110" y="12" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">一个萝卜一个坑 (双射 X)</text>
+                      <rect x="8" y="20" width="66" height="24" rx="6" fill="#dbeafe" stroke="#3b82f6" />
+                      <text x="41" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">Patch u</text>
+                      <rect x="8" y="60" width="66" height="24" rx="6" fill="#dbeafe" stroke="#3b82f6" />
+                      <text x="41" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">Patch v</text>
+
+                      <rect x="146" y="20" width="66" height="24" rx="6" fill="#fee2e2" stroke="#f87171" />
+                      <text x="179" y="36" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">槽位 Pos i</text>
+                      <rect x="146" y="60" width="66" height="24" rx="6" fill="#fee2e2" stroke="#f87171" />
+                      <text x="179" y="76" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">槽位 Pos j</text>
+
+                      <line x1="74" y1="32" x2="146" y2="72" stroke="#dc2626" stroke-width="2.2" />
+                      <line x1="74" y1="72" x2="146" y2="32" stroke="#dc2626" stroke-width="2.2" />
+                      <path d="M 179 44 Q 204 52 179 60" fill="none" stroke="#dc2626" stroke-width="1.8" stroke-dasharray="3 2" />
+                      <text x="110" y="99" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">内容 × Self-Attention 耦合</text>
+                    </svg>
+                    <div class="p1-qs-obj">目标：$\mathcal{L}(f(XP))$（二阶特例 $\equiv$ QAP）</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Half: 3 Crisp Visual Blocker Cards -> Green Heuristic Dual-Route Strip -->
+            <div class="p1-why-grid">
+              <div class="p1-blocker-card">
+                <div class="p1-bc-top">
+                  <span class="status-no">✕ MILP 求解器</span>
+                  <span class="p1-bc-sub">Gurobi / CPLEX</span>
+                </div>
+                <div class="p1-bc-key">12 层高度非线性非凸</div>
+                <div class="p1-bc-tag">Softmax / GELU 无法线性化建模</div>
+              </div>
+
+              <div class="p1-blocker-card">
+                <div class="p1-bc-top">
+                  <span class="status-no">✕ 动态规划 DP</span>
+                  <span class="p1-bc-sub">子集状态递推</span>
+                </div>
+                <div class="p1-bc-key">全局注意力两两耦合</div>
+                <div class="p1-bc-tag">无最优子结构 · $O(2^{196})$ 状态爆炸</div>
+              </div>
+
+              <div class="p1-blocker-card">
+                <div class="p1-bc-top">
+                  <span class="status-no">✕ 梯度下降优化</span>
+                  <span class="p1-bc-sub">PGD / 连续松弛</span>
+                </div>
+                <div class="p1-bc-key">整块位置交换完全离散</div>
+                <div class="p1-bc-tag">0-1 置换不可导 · 软松弛重影失真</div>
+              </div>
+            </div>
+
+            <div class="p1-route-bar">
+              <div class="p1-rb-label">✓ 转向离散可行域启发式搜索</div>
+              <div class="p1-rb-arrow">→</div>
+              <div class="p1-rb-pill sa"><strong>路线一 · 保界模拟退火 SA</strong><span>毕梓煊 →</span></div>
+              <div class="p1-rb-pill ga"><strong>路线二 · 稀疏混合遗传算法</strong><span>汪鑫 →</span></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 5 (Member 2 - Page 1): 保界稀疏邻域三算子 ==================== -->
         <section class="slide" data-slide="4">
           <div class="slide-top">
-            <span class="section-pill">02 数学建模 · 黑盒非线性 0-1 整数规划</span>
-            <span class="page-num">05 / 07</span>
+            <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
+            <span class="page-num">05 / 11</span>
           </div>
-          <h2 class="slide-title">数学建模：以置换矩阵为决策变量的非线性 0-1 规划模型</h2>
-          <p class="slide-lead">
-            我们要在全排列序列中搜索使分类结果逆转的序列；由于最终分类对错必须经过<strong>高度非线性的神经网络 $f(\cdot)$</strong>，它本质上是一个<strong>非线性 0-1 规划问题</strong>。
-          </p>
+          <h2 class="slide-title">怎样保证错位块数不超过 $K$？</h2>
+
+          <!-- 承接上一位同学的数学模型 -->
+          <div class="sa-handoff-strip">
+            <div class="sa-handoff-item">
+              <span class="sa-h-tag prob-a">Problem A</span>
+              <span>固定 $k \le K$，最大化错对分差 $\mathcal{L}$</span>
+            </div>
+            <div class="sa-handoff-item">
+              <span class="sa-h-tag prob-b">Problem B</span>
+              <span>要求 $\mathcal{L} > 0$，最小化错位块数 $k$</span>
+            </div>
+          </div>
 
           <div class="slide-body">
-            <div class="math-cols">
-              <!-- Left: Permutation matrix variable & constraints -->
-              <div class="math-panel">
-                <div class="math-panel-title">
-                  <span>1. 决策变量：0-1 置换矩阵 $X \in \{0,1\}^{N\times N}$</span>
-                  <span style="font-size:12px;color:#64748b;">重排：$P_X = X \cdot P_{\text{orig}}$</span>
-                </div>
+            <div class="anim-toolbar">
+              <div class="step-tabs" id="saOpTabs">
+                <button class="step-tab active">新增互换</button>
+                <button class="step-tab">更换搭档</button>
+                <button class="step-tab">局部还原</button>
+              </div>
+              <div class="anim-actions">
+                <button class="ctrl-btn" id="saOpReplayBtn">↻ 重播色块动作</button>
+                <button class="ctrl-btn primary" id="saOpNextBtn">下一个动作 ▶</button>
+              </div>
+            </div>
 
-                <div class="mini-matrix-demo">
-                  <div style="line-height:1.45;color:#334155;">
-                    对自然块序列 $[p_1,\dots,p_N]^\top$<br />
-                    左乘<strong>置换矩阵 $X$</strong> 即得新排列<br />
-                    <span style="font-size:11.5px;color:#64748b;">（右例：互换 1、2 号块位置）</span>
-                  </div>
-                  <div style="font-size:12.5px;">
-                    $$\begin{bmatrix}0 & \color{#dc2626}{1} & 0 & 0\\ \color{#dc2626}{1} & 0 & 0 & 0\\ 0 & 0 & 1 & 0\\ 0 & 0 & 0 & 1\end{bmatrix}\begin{bmatrix}p_1\\p_2\\p_3\\p_4\end{bmatrix}=\begin{bmatrix}\color{#dc2626}{p_2}\\\color{#dc2626}{p_1}\\p_3\\p_4\end{bmatrix}$$
-                  </div>
+            <div class="sa-op-main-grid">
+              <!-- Left: 14x14 Puzzle Grid Context with Zoomed 2x2 Window -->
+              <div class="sa-context-card">
+                <div class="sa-ctx-head">
+                  <span>$14 \times 14$ 拼图网格</span>
                 </div>
-
-                <div class="constraint-stack">
-                  <div class="constraint-item">
-                    <div class="c-formula">$x_{ij} \in \{0, 1\},\; \forall i,j$</div>
-                    <div class="c-meaning"><strong>0-1 二元变量</strong>：$x_{ij}=1$ 表示把原图第 $j$ 块放到位置 $i$</div>
-                  </div>
-                  <div class="constraint-item">
-                    <div class="c-formula">$\sum_{j=1}^{N} x_{ij} = 1,\; \forall i$</div>
-                    <div class="c-meaning"><strong>每个槽位恰好放 1 块</strong>：网格位置不留空、也不重叠两块</div>
-                  </div>
-                  <div class="constraint-item">
-                    <div class="c-formula">$\sum_{i=1}^{N} x_{ij} = 1,\; \forall j$</div>
-                    <div class="c-meaning"><strong>每块原图恰好用 1 次</strong>：所有原始像素块不丢失、不复制</div>
-                  </div>
-                  <div class="constraint-item">
-                    <div class="c-formula">$d_H(X) = N - \sum_{i=1}^{N} x_{ii}$</div>
-                    <div class="c-meaning"><strong>移动块数统计</strong>：对角线 $x_{ii}=1$ 代表未动块，总数减对角线和即错位块数</div>
-                  </div>
+                <div class="sa-mini14-wrap">
+                  <div class="sa-mini14-grid" id="saMini14Grid"></div>
+                  <div class="sa-zoom-callout">放大 4 个槽位</div>
                 </div>
               </div>
 
-              <!-- Right: Objective & Two formulations -->
-              <div class="math-panel">
-                <div class="math-panel-title">
-                  <span>2. 非线性目标分数与两类问题的形式化表达</span>
-                </div>
-
-                <div class="obj-box">
-                  <div class="obj-label">神经网络分类逆转目标分数（错对分差 Margin）</div>
-                  <div style="font-size:14px;">
-                    $$\mathcal{L}(X) = \max_{c \neq y_{\text{true}}} f(X \cdot P_{\text{orig}})_c - f(X \cdot P_{\text{orig}})_{y_{\text{true}}}$$
+              <!-- Right: 3 Independent Neighborhood Moves (Before -> Animated After) -->
+              <div class="sa-ops-cards" id="saOpsCards">
+                <!-- Operator 1: Add-Swap -->
+                <div class="sa-op-card active" id="saOpCard0" data-op="0">
+                  <div class="sa-op-top">
+                    <div>
+                      <div class="sa-op-name">Add-Swap</div>
+                      <div class="sa-op-cond">剩余预算至少 2 块</div>
+                    </div>
+                    <div class="sa-k-pill" id="saKPill0">k : 2 → 4</div>
                   </div>
-                  <div class="obj-note">
-                    语义：除真值外的最高错误类别得分 $-$ 真值类别得分；<strong>当且仅当 $\mathcal{L}(X) > 0$ 时分类结果成功逆转！</strong>
-                  </div>
-                </div>
-
-                <div class="prob-dual-grid">
-                  <div class="prob-form-card">
-                    <div class="prob-form-head">形式一（Problem A）：固定块移动预算 $K$ 下最大化分类误差</div>
-                    <div style="font-size:13.5px;">
-                      $$\max_{X \in \{0,1\}^{N\times N}} \; \mathcal{L}(X) \quad \text{s.t.} \;\; \sum_{j=1}^N x_{ij}=1,\;\; \sum_{i=1}^N x_{ij}=1,\;\; N - \sum_{i=1}^N x_{ii} \le K$$
+                  <div class="sa-ba-stage">
+                    <div class="sa-board-col">
+                      <div class="sa-board-lbl">动作前</div>
+                      <div class="sa-board2x2" id="saBefore0"></div>
+                    </div>
+                    <div class="sa-ba-arrow">→</div>
+                    <div class="sa-board-col">
+                      <div class="sa-board-lbl">动作后</div>
+                      <div class="sa-board2x2 live" id="saAfter0"></div>
                     </div>
                   </div>
-
-                  <div class="prob-form-card prob-b">
-                    <div class="prob-form-head">形式二（Problem B）：寻找逆转分类所需的最少 Token 变化数 $k^*$</div>
-                    <div style="font-size:13.5px;">
-                      $$k^* = \min_{X \in \{0,1\}^{N\times N}} \; \Big(N - \sum_{i=1}^N x_{ii}\Big) \quad \text{s.t.} \;\; \sum_{j=1}^N x_{ij}=1,\;\; \sum_{i=1}^N x_{ij}=1,\;\; \mathcal{L}(X) > 0$$
-                    </div>
-                  </div>
+                  <div class="sa-op-desc">新增一对互换</div>
                 </div>
 
-                <div class="budget-foot-pill">
-                  黑盒计算预算约束：对神经网络 $f(\cdot)$ 的总前向评估查询次数 $\le Q \;\; (Q = 2000)$
+                <!-- Operator 2: Replace-Target -->
+                <div class="sa-op-card" id="saOpCard1" data-op="1">
+                  <div class="sa-op-top">
+                    <div>
+                      <div class="sa-op-name">Replace-Target</div>
+                    </div>
+                    <div class="sa-k-pill" id="saKPill1">k : 2 → 2</div>
+                  </div>
+                  <div class="sa-ba-stage">
+                    <div class="sa-board-col">
+                      <div class="sa-board-lbl">动作前</div>
+                      <div class="sa-board2x2" id="saBefore1"></div>
+                    </div>
+                    <div class="sa-ba-arrow">→</div>
+                    <div class="sa-board-col">
+                      <div class="sa-board-lbl">动作后</div>
+                      <div class="sa-board2x2 live" id="saAfter1"></div>
+                    </div>
+                  </div>
+                  <div class="sa-op-desc">更换搭档，块数不变</div>
+                </div>
+
+                <!-- Operator 3: Revert-Step -->
+                <div class="sa-op-card" id="saOpCard2" data-op="2">
+                  <div class="sa-op-top">
+                    <div>
+                      <div class="sa-op-name">Revert-Step</div>
+                    </div>
+                    <div class="sa-k-pill" id="saKPill2">k : 3 → 2</div>
+                  </div>
+                  <div class="sa-ba-stage">
+                    <div class="sa-board-col">
+                      <div class="sa-board-lbl">动作前</div>
+                      <div class="sa-board2x2" id="saBefore2"></div>
+                    </div>
+                    <div class="sa-ba-arrow">→</div>
+                    <div class="sa-board-col">
+                      <div class="sa-board-lbl">动作后</div>
+                      <div class="sa-board2x2 live" id="saAfter2"></div>
+                    </div>
+                  </div>
+                  <div class="sa-op-desc">让原块归位</div>
                 </div>
               </div>
+            </div>
+
+            <div class="budget-foot-pill" style="font-size:13.2px;padding:7px 14px;">
+              每个位置恰好放一块，始终满足 $k \le K$。
             </div>
           </div>
         </section>
 
-        <!-- ==================== SLIDE 6: 复杂度分析 & QAP 对照表 ==================== -->
+        <!-- ==================== SLIDE 6 (Member 2 - Page 2): 为什么接受劣解 & 退火准则 ==================== -->
         <section class="slide" data-slide="5">
           <div class="slide-top">
-            <span class="section-pill">03 复杂度分析 · 搜索空间量级与 NP-hard 归约直觉</span>
-            <span class="page-num">06 / 07</span>
+            <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
+            <span class="page-num">06 / 11</span>
           </div>
-          <h2 class="slide-title">复杂度分析：天文级搜索空间与二次指派问题（QAP）归约直觉</h2>
-          <p class="slide-lead">
-            固定块划分（$14\times 14 \implies N=196$）后可行排列数量呈组合爆炸，<strong>暴力穷举完全不可行</strong>；理论上该问题可归约自强 NP-hard 的<strong>二次指派问题（QAP）</strong>。
-          </p>
+          <h2 class="slide-title">模拟退火为什么接受降分？</h2>
 
           <div class="slide-body">
-            <div class="space-explosion-bar">
-              <div>
-                <div style="font-size:13px;font-weight:800;color:#1d4ed8;margin-bottom:4px;">有界错排空间精确计数 ($N=196$)</div>
-                <div style="font-size:14px;">$$|\mathcal{B}_K| = \sum_{k=0}^{K} \binom{N}{k} D_k$$</div>
-              </div>
-              <div class="explosion-stat">
-                <div class="stat-k">预算 $K = 4$（仅动 2 对块）</div>
-                <div class="stat-val">$5.39 \times 10^{8}$</div>
-              </div>
-              <div class="explosion-stat">
-                <div class="stat-k">预算 $K = 8$（动 4.1% 块）</div>
-                <div class="stat-val">$6.97 \times 10^{17}$</div>
-              </div>
-              <div class="explosion-stat highlight">
-                <div class="stat-k">主实验 $K = 16$（仅给 $Q=2000$ 次查询）</div>
-                <div class="stat-val">$9.35 \times 10^{35}$</div>
-              </div>
-            </div>
+            <div class="sa-mech-cols">
+              <!-- Left: Bimodal Landscape SVG + 4-Step Pipeline -->
+              <div class="sa-landscape-panel">
+                <div class="panel-label" style="margin-bottom:6px;">
+                  <span>搜索路径示意</span>
+                  <span style="color:#059669;">保留历史最佳解</span>
+                </div>
 
-            <div class="table-card">
-              <div class="table-card-header">
-                <span class="table-card-title">为什么直觉上对应强 NP-hard 的 QAP 问题？（结构对偶对比）</span>
-                <span class="report-note-badge">注：完整形式化归约证明步骤详见 Final Technical Report</span>
-              </div>
-              <table class="comp-table">
-                <thead>
-                  <tr>
-                    <th>对比维度</th>
-                    <th>经典二次指派问题（QAP · 强 NP-hard）</th>
-                    <th>本文视觉块置换优化问题</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="dim-col">物理任务直觉</td>
-                    <td>把 $N$ 个工厂分配到 $N$ 块地皮上（<strong>一个萝卜一个坑</strong>）</td>
-                    <td>把 $N$ 个图像 Patch 分配到 $N$ 个网格槽位上（<strong>一个萝卜一个坑</strong>）</td>
-                  </tr>
-                  <tr>
-                    <td class="dim-col">决策变量与约束</td>
-                    <td>$0\text{-}1$ 置换矩阵 $X \in \{0,1\}^{N\times N}$，每行、每列和均为 $1$</td>
-                    <td><strong>决策变量完全相同</strong>：$0\text{-}1$ 置换矩阵 $X \in \{0,1\}^{N\times N}$（附加预算 $N-\sum x_{ii}\le K$）</td>
-                  </tr>
-                  <tr>
-                    <td class="dim-col">位置间耦合机制</td>
-                    <td>两工厂间货运量 $A_{uv}$ 与两地皮间距离 $B_{ij}$ 两两配对交互</td>
-                    <td>Self-Attention 中任意两块的内容特征与槽位位置编码两两交互耦合</td>
-                  </tr>
-                  <tr>
-                    <td class="dim-col">目标函数</td>
-                    <td>二次多项式 $\sum_{i,j,u,v} A_{uv}B_{ij}x_{iu}x_{jv} = \text{tr}(A X^\top B X)$</td>
-                    <td><strong>视觉分类神经网络最终输出值</strong> $\mathcal{L}(f(X\cdot P_{\text{orig}}))$（单层二阶交互特例即精确退化为 QAP）</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+                <div class="sa-svg-box">
+                  <svg viewBox="0 0 540 245" width="100%" height="100%" aria-label="双峰退火示意曲线">
+                    <defs>
+                      <linearGradient id="hillFill" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.18" />
+                        <stop offset="100%" stop-color="#3b82f6" stop-opacity="0.01" />
+                      </linearGradient>
+                      <marker id="arrowGreen" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669" />
+                      </marker>
+                      <marker id="arrowAmber" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                        <path d="M 0 1 L 9 5 L 0 9 z" fill="#d97706" />
+                      </marker>
+                    </defs>
 
-            <div class="budget-foot-pill" style="padding:10px 16px;font-size:13.5px;">
-              复杂度结论：最简二阶特例已等价于<strong>强 NP-hard（且无常数近似比多项式算法）</strong>的 QAP，嵌套深度非线性网络的原问题同样为 <strong>NP-hard</strong>
+                    <!-- Axes -->
+                    <line x1="42" y1="212" x2="518" y2="212" stroke="#94a3b8" stroke-width="1.6" />
+                    <line x1="42" y1="212" x2="42" y2="22" stroke="#94a3b8" stroke-width="1.6" />
+                    <text x="280" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">搜索路径</text>
+                    <text x="16" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 118)">错对分差</text>
+
+                    <!-- Misclassification threshold y=0 dashed line -->
+                    <line x1="42" y1="138" x2="514" y2="138" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.65" />
+                    <text x="510" y="132" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">翻转阈值 L = 0</text>
+
+                    <!-- Bimodal Curve -->
+                    <path d="M 55 192 C 95 190, 132 112, 175 112 C 216 112, 236 162, 272 162 C 314 162, 355 46, 405 46 C 446 46, 472 105, 498 128 L 498 212 L 55 212 Z" fill="url(#hillFill)" />
+                    <path d="M 55 192 C 95 190, 132 112, 175 112 C 216 112, 236 162, 272 162 C 314 162, 355 46, 405 46 C 446 46, 472 105, 498 128" fill="none" stroke="#2563eb" stroke-width="3.2" stroke-linecap="round" />
+
+                    <!-- Start point -->
+                    <circle cx="55" cy="192" r="5.5" fill="#0f172a" />
+                    <text x="58" y="207" font-size="11" font-weight="700" fill="#0f172a">原图 (k=0)</text>
+
+                    <!-- Greedy Climb arrow stopping at Local Peak 1 -->
+                    <path d="M 68 180 C 102 152, 130 120, 160 113" fill="none" stroke="#64748b" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrowAmber)" />
+                    <circle cx="175" cy="112" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
+                    <rect x="92" y="72" width="146" height="28" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" />
+                    <text x="165" y="90" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">爬山停在局部峰顶</text>
+
+                    <!-- SA Uphill -> Downhill accept -> Higher Peak 2 -->
+                    <path d="M 184 114 C 214 120, 235 153, 263 158" fill="none" stroke="#d97706" stroke-width="2.6" marker-end="url(#arrowAmber)" />
+                    <rect x="202" y="171" width="148" height="28" rx="7" fill="#fff7ed" stroke="#fb923c" stroke-width="1.3" />
+                    <text x="276" y="189" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">高温时可接受降分</text>
+
+                    <path d="M 281 156 C 322 132, 355 62, 393 48" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)" />
+                    <circle cx="405" cy="46" r="8" fill="#059669" stroke="#ffffff" stroke-width="2.2" />
+                    <rect x="362" y="8" width="122" height="29" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+                    <text x="423" y="27" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">SA 到达更高峰</text>
+                  </svg>
+                </div>
+
+                <!-- 4-step workflow loop -->
+                <div class="sa-flow-box">
+                  <div class="sa-flow-steps">
+                    <span class="sa-f-node">生成候选</span>
+                    <span class="sa-f-arr">→</span>
+                    <span class="sa-f-node">模型评分</span>
+                    <span class="sa-f-arr">→</span>
+                    <span class="sa-f-node active">接受或拒绝</span>
+                    <span class="sa-f-arr">→</span>
+                    <span class="sa-f-node">降温</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Formulas & Exact Codebase Problem A / B Rules -->
+              <div class="sa-formula-panel">
+                <div class="sa-form-card">
+                  <div class="sa-form-title">
+                    <span>几何降温与接受概率</span>
+                    <span class="sa-param-tag">$T_0 = 1.0 \to T_{\text{end}} = 0.01$</span>
+                  </div>
+                  <div class="sa-eq-row">
+                    <div>$$T_t = T_0 \left(\frac{T_{\text{end}}}{T_0}\right)^{\frac{t}{Q - 1}}, \qquad p_{\mathrm{accept}} = \begin{cases} 1, & P' \succeq P \\ \exp(\Delta / T_t), & P' \prec P \end{cases}$$</div>
+                  </div>
+                </div>
+
+                <div class="sa-ab-card prob-a">
+                  <div class="sa-ab-head">
+                    <span class="sa-h-tag prob-a">Problem A</span>
+                    <span>固定 $K=16$，持续提高分差</span>
+                  </div>
+                  <div class="sa-ab-route">
+                    $\Delta = \mathcal{L}(P') - \mathcal{L}(P)$，返回分差最高的排列。
+                  </div>
+                </div>
+
+                <div class="sa-ab-card prob-b">
+                  <div class="sa-ab-head">
+                    <span class="sa-h-tag prob-b">Problem B</span>
+                    <span>先让模型分错，再减少错位块</span>
+                  </div>
+                  <div class="sa-ab-route">
+                    首次分错前提高 $\mathcal{L}$，分错后优先减小 $k$。返回错位最少的成功解。
+                  </div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- ==================== SLIDE 7: 为什么常规方法不可行 -> 启发式 ==================== -->
+        <!-- ==================== SLIDE 7 (Member 2 - Page 3): 定向搜索结果与退火消融 ==================== -->
         <section class="slide" data-slide="6">
           <div class="slide-top">
-            <span class="section-pill">04 求解理念 (Design Rationale) · 方法选型过渡</span>
-            <span class="page-num">07 / 07</span>
+            <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
+            <span class="page-num">07 / 11</span>
           </div>
-          <h2 class="slide-title">为什么常规优化方法不可行？$\longrightarrow$ 选择黑盒启发式算法</h2>
+          <h2 class="slide-title">定向搜索把准确率降到了多少？</h2>
+
+          <div class="slide-body">
+            <div class="sa-res-cols">
+              <!-- Left: K-Sweep Plot + 3 Highlighted Readings -->
+              <div class="sa-chart-card">
+                <div class="panel-label" style="margin-bottom:6px;">
+                  <span>不同错位上限 $K$ 下的分类准确率</span>
+                  <span>每图 2,000 次查询</span>
+                </div>
+                <div class="sa-plot-wrap">
+                  <img src="assets/sa_k_sweep.png" alt="SA K-Sweep Accuracy Curve" />
+                </div>
+                <div class="sa-readings-row">
+                  <div class="sa-read-pill">
+                    <div class="sa-r-k">$K = 16$</div>
+                    <div class="sa-r-val">SA <strong style="color:#dc2626;">38%</strong></div>
+                  </div>
+                  <div class="sa-read-pill danger">
+                    <div class="sa-r-k">$K = 32$</div>
+                    <div class="sa-r-val">随机 <strong>88%</strong>，SA <strong style="color:#dc2626;">16%</strong></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Annealing Ablation Card + Handoff to Member 3 -->
+              <div class="sa-ablation-col">
+                <div class="sa-abl-card">
+                  <div class="sa-abl-header">
+                    <span class="sa-abl-badge">退火消融</span>
+                    <span>SA 与无退火爬山</span>
+                  </div>
+
+                  <!-- Hero metric: Problem B Median k* -->
+                  <div class="sa-abl-hero">
+                    <div class="sa-abl-hero-lbl">Problem B 最少错位块数（中位数）</div>
+                    <div class="sa-kstar-compare">
+                      <div class="sa-kstar-box win">
+                        <div class="k-method">SA</div>
+                        <div class="k-num">10 <span>块</span></div>
+                      </div>
+                      <div class="sa-vs-tag">vs</div>
+                      <div class="sa-kstar-box">
+                        <div class="k-method">爬山</div>
+                        <div class="k-num">12 <span>块</span></div>
+                      </div>
+                    </div>
+                    <div class="sa-pval-banner">
+                      配对 Wilcoxon <strong>$p = 0.006$</strong>
+                    </div>
+                  </div>
+
+                  <!-- Problem A ablation summary -->
+                  <div class="sa-abl-suba">
+                    <div class="sa-suba-head">
+                      <span>Problem A 平均最大分差</span>
+                      <span class="sa-p-chip">$p = 0.019$</span>
+                    </div>
+                    <div class="sa-abl-margin">SA <strong>1.443</strong>，爬山 <strong>1.290</strong></div>
+                  </div>
+                </div>
+
+                <!-- Smooth Handoff to Member 3 -->
+                <div class="sa-next-handoff">
+                  <div class="sa-nh-text">SA 串行查询约 <strong>16.85 秒/图</strong>。下一部分看 GPU 批处理。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 8 (Member 3 - Page 1): 保界稀疏轮换交叉 ==================== -->
+        <section class="slide" data-slide="7">
+          <div class="slide-top">
+            <span class="section-pill">06 路线二（汪鑫）· 种群演化 · 保界稀疏轮换交叉</span>
+            <span class="page-num">08 / 11</span>
+          </div>
+          <h2 class="slide-title">怎样把两个好解拼在一起，同时不突破 $K$ 块上限？</h2>
           <p class="slide-lead">
-            综合<strong>离散 0-1 置换约束 + 深度神经网络高度非线性黑盒目标 + 严苛推理次数上限 $Q$</strong>，传统精确规划与连续梯度方法均无法适用：
+            单链 SA 每步依赖当前状态，难以并行；把多条轨迹放进种群即可打包成一个 <strong>GPU Batch</strong>，但传统交叉会破坏 $K \ll N$ 稀疏结构，必须设计保界算子。
           </p>
 
           <div class="slide-body">
-            <div class="table-card" style="flex:0 1 auto;">
-              <table class="comp-table">
-                <thead>
-                  <tr>
-                    <th style="width:220px;">候选常规方法</th>
-                    <th style="width:125px;">可行性</th>
-                    <th>不可行的核心原因简述</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td class="dim-col">整数规划求解器<br /><span style="font-weight:500;font-size:12px;color:#64748b;">(MILP: Gurobi / CPLEX)</span></td>
-                    <td><span class="status-no">✕ 不可行</span></td>
-                    <td>约束虽是简单线性等式，但目标函数 $\mathcal{L}(f(X\cdot P_{\text{orig}}))$ 嵌套了 12 层深度神经网络（含 Softmax、GELU 等非线性算子），无法写成求解器要求的线性或凸二次解析式。</td>
-                  </tr>
-                  <tr>
-                    <td class="dim-col">动态规划<br /><span style="font-weight:500;font-size:12px;color:#64748b;">(Dynamic Programming)</span></td>
-                    <td><span class="status-no">✕ 不可行</span></td>
-                    <td>ViT 全局自注意力让任意两个槽位的 Patch 互相影响，不满足无后效性与最优子结构；记录已分配块子集的状态空间达 $O(2^{196})$ 指数爆炸。</td>
-                  </tr>
-                  <tr>
-                    <td class="dim-col">连续梯度下降<br /><span style="font-weight:500;font-size:12px;color:#64748b;">(PGD / 软置换矩阵松弛)</span></td>
-                    <td><span class="status-no">✕ 失真失效</span></td>
-                    <td>黑盒设定不开放反向求导；且若强行把离散 $\{0,1\}$ 松弛为连续小数权重，每个格子会变成多块像素半透明叠加的“模糊重影假图”，投回离散排列时攻击效果即刻消失。</td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- Top GA Pipeline Toolbar -->
+            <div class="anim-toolbar">
+              <div class="step-tabs">
+                <span class="step-tab static-tab">① 3 元锦标赛选择</span>
+                <span class="step-tab active static-tab">② 稀疏轮换交叉 ($P_c = 0.85$)</span>
+                <span class="step-tab static-tab">③ 保界三算子变异 ($P_m = 0.50$)</span>
+                <span class="step-tab static-tab">④ GPU 整代批评估 ($\text{Batch} = 64$)</span>
+              </div>
+              <span class="ga-speed-pill">⚡ 32 个体并行 · 提速 11.5×</span>
             </div>
 
-            <div class="handoff-banner">
-              <div class="handoff-head">
-                ✓ 因此，我们选择了直接在离散可行域内搜索的黑盒启发式算法（并针对 $K \ll N$ 稀疏结构定制算子）：
-              </div>
-              <div class="handoff-routes">
-                <div class="route-preview">
-                  <div class="route-speaker">接下来 · 第二位组员主讲</div>
-                  <div class="route-title">路线一：保界稀疏模拟退火算法（Simulated Annealing）</div>
-                  <div class="route-desc">在 $d_H(X) \le K$ 可行球内构造三类无损局部移动算子，结合退火降温跳出局部极值</div>
+            <div class="ga-cross-cols">
+              <!-- Left: Traditional PMX + Random Repair -->
+              <div class="panel-card ga-pmx-panel">
+                <div class="panel-label" style="margin-bottom:8px;">
+                  <span>传统方案：PMX 交叉 + 随机修复（结构失配）</span>
+                  <span style="color:#dc2626;">破坏稀疏性</span>
                 </div>
-                <div class="route-preview">
-                  <div class="route-speaker">随后 · 第三位组员主讲</div>
-                  <div class="route-title">路线二：稀疏环交叉混合遗传算法（Sparse Memetic GA）</div>
-                  <div class="route-desc">利用不相交交换环重组无损拼接优良个体，结合局部修剪与 GPU 种群批处理并行</div>
+
+                <div class="pmx-flow-stack">
+                  <div class="pmx-step-box">
+                    <div class="pmx-step-head">输入两个合法稀疏父代（例：预算上限 $K = 4$）</div>
+                    <div class="pmx-step-sub">父代 A ($k = 4 \le K$) $\times$ 父代 B ($k = 4 \le K$)，其余 192 块在原位</div>
+                  </div>
+                  <div class="pmx-flow-arr">↓ PMX 片段映射交叉（合并双方错位支撑集）</div>
+                  <div class="pmx-step-box danger">
+                    <div class="pmx-step-head">子代错位翻倍越界：$k = 8 > K$ ✗</div>
+                    <div class="pmx-step-sub">主实验 $K=16$ 下两父代交叉错位可飙升至 $k \approx 28 > 16$（Prob B 无收紧则持续膨胀）</div>
+                  </div>
+                  <div class="pmx-flow-arr">↓ 被迫执行随机还原 Repair 拉回 $k \le K$</div>
+                  <div class="pmx-step-box warn">
+                    <div class="pmx-step-head">随机修复盲目撤回已对齐的敏感块对</div>
+                    <div class="pmx-step-sub">不分好坏地随机抽错位块归位，好不容易搜到的脆弱组合被直接抹除</div>
+                  </div>
+                </div>
+
+                <div class="pmx-cost-box">
+                  <div class="pmx-cost-lbl">PMX + Repair GA 实测性能代价（100 张图）</div>
+                  <div class="pmx-cost-metrics">
+                    <div class="pmx-m-item">
+                      <div class="pmx-m-val">96 <span>块</span></div>
+                      <div class="pmx-m-sub">Prob B 中位 $k^*$</div>
+                    </div>
+                    <div class="pmx-m-item">
+                      <div class="pmx-m-val">7.0%</div>
+                      <div class="pmx-m-sub">$k^* \le 6$ 占比</div>
+                    </div>
+                    <div class="pmx-m-item">
+                      <div class="pmx-m-val">+0.666</div>
+                      <div class="pmx-m-sub">Prob A 平均分差</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Proposed Bounded Sparse Cycle Crossover -->
+              <div class="panel-card ga-cycle-panel">
+                <div class="panel-label" style="margin-bottom:8px;">
+                  <span>本文方案：保界稀疏轮换交叉（Sparse Cycle Crossover）</span>
+                  <span style="color:#059669;">无损重组 · 零修复</span>
+                </div>
+
+                <!-- Two Parents Decomposed into Disjoint Cycles -->
+                <div class="ga-parents-row">
+                  <div class="ga-parent-box">
+                    <div class="ga-p-head">
+                      <span>父代 A（分解为不相交交换环）</span>
+                      <span class="ga-k-tag">$k = 4 \le K$</span>
+                    </div>
+                    <div class="ga-cycles-wrap">
+                      <span class="cyc-group">
+                        <span class="ptile pA">A</span><span class="cyc-arr">↔</span><span class="ptile pB">B</span>
+                      </span>
+                      <span class="cyc-plus">+</span>
+                      <span class="cyc-group">
+                        <span class="ptile pC">C</span><span class="cyc-arr">↔</span><span class="ptile pD">D</span>
+                      </span>
+                    </div>
+                  </div>
+
+                  <div class="ga-parent-box">
+                    <div class="ga-p-head">
+                      <span>父代 B（分解为不相交交换环）</span>
+                      <span class="ga-k-tag">$k = 4 \le K$</span>
+                    </div>
+                    <div class="ga-cycles-wrap">
+                      <span class="cyc-group">
+                        <span class="ptile pC">C</span><span class="cyc-arr">↔</span><span class="ptile pE">E</span>
+                      </span>
+                      <span class="cyc-plus">+</span>
+                      <span class="cyc-group">
+                        <span class="ptile pF">F</span><span class="cyc-arr">↔</span><span class="ptile pG">G</span>
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Greedy Disjoint Cycle Packing Step-by-Step (Budget K = 4 demo) -->
+                <div class="ga-pack-row">
+                  <div class="ga-pack-card ok">
+                    <div class="ga-pk-top">① 选入环 $(A \leftrightarrow B)$</div>
+                    <div class="ga-pk-tiles"><span class="ptile sm pA">A</span>↔<span class="ptile sm pB">B</span></div>
+                    <div class="ga-pk-status ok">占用 $2 \le 4$ ✓</div>
+                  </div>
+                  <div class="ga-pack-card ok">
+                    <div class="ga-pk-top">② 选入环 $(F \leftrightarrow G)$</div>
+                    <div class="ga-pk-tiles"><span class="ptile sm pF">F</span>↔<span class="ptile sm pG">G</span></div>
+                    <div class="ga-pk-status ok">顶点不相交 · 累计 $4 \le 4$ ✓</div>
+                  </div>
+                  <div class="ga-pack-card skip">
+                    <div class="ga-pk-top">③ 跳过 $(C\leftrightarrow E),\,(C\leftrightarrow D)$</div>
+                    <div class="ga-pk-tiles"><span class="ptile sm pC">C</span>↔<span class="ptile sm pE">E</span> / <span class="ptile sm pD">D</span></div>
+                    <div class="ga-pk-status skip">预算已满（且顶点 C 冲突）✗</div>
+                  </div>
+                </div>
+
+                <!-- Offspring Result Highlight -->
+                <div class="ga-child-box">
+                  <div class="ga-ch-left">
+                    <div class="ga-ch-title">生成合法子代排列</div>
+                    <div class="ga-ch-k">$k = 4 \le K$</div>
+                  </div>
+                  <div class="ga-cycles-wrap">
+                    <span class="cyc-group">
+                      <span class="ptile pA">A</span><span class="cyc-arr">↔</span><span class="ptile pB">B</span>
+                    </span>
+                    <span class="cyc-plus">+</span>
+                    <span class="cyc-group">
+                      <span class="ptile pF">F</span><span class="cyc-arr">↔</span><span class="ptile pG">G</span>
+                    </span>
+                  </div>
+                  <div class="ga-ch-right">
+                    <strong>无损拼接双方优良脆弱块对</strong><br />
+                    其余 $192$ 个原位块 $100\%$ 保持不动
+                  </div>
+                </div>
+
+                <div class="budget-foot-pill" style="padding:8px 12px;font-size:12.4px;">
+                  ✓ 100% 天然合法双射 · 严格满足 $k \le K$ · 零修复损耗，每代 28 个子代打包 1 次 GPU Batch 前向完成评估
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 9 (Member 3 - Page 2): 局部精修与算子消融 ==================== -->
+        <section class="slide" data-slide="8">
+          <div class="slide-top">
+            <span class="section-pill">06 路线二（汪鑫）· 局部精修 · 混合 GA 算子与逐步消融</span>
+            <span class="page-num">09 / 11</span>
+          </div>
+          <h2 class="slide-title">全局重组之后，如何局部精修并验证各组件收益？</h2>
+          <p class="slide-lead">
+            <strong>Memetic = 全局交叉 + 局部搜索</strong>：Problem A 周期性深挖当前最优解的邻域，Problem B 每找到更小的攻破解就收紧上界并回退剪枝；<strong>所有试探前向均严格计入预算 $Q$</strong>。
+          </p>
+
+          <div class="slide-body">
+            <div class="ga-mem-cols">
+              <!-- Left Stacked Cards: Problem A Intensification & Problem B Backward Pruning -->
+              <div class="ga-mem-left">
+                <!-- Problem A Intensification -->
+                <div class="spec-card ga-spec-compact">
+                  <div class="spec-card-head" style="font-size:15px;">
+                    <span class="sa-h-tag prob-a">Problem A</span>
+                    <span>周期性精英局部强化（Local Intensification）</span>
+                  </div>
+                  <div class="ga-mini-pipeline">
+                    <div class="ga-mp-step">① 每 3 代触发一次</div>
+                    <span class="ga-mp-arr">→</span>
+                    <div class="ga-mp-step">② 围绕最优解采 16 个去重邻居</div>
+                    <span class="ga-mp-arr">→</span>
+                    <div class="ga-mp-step hi">③ 1 次 GPU 批评估（计入 $Q$）</div>
+                    <span class="ga-mp-arr">→</span>
+                    <div class="ga-mp-step hi">④ 择优合并刷新 Top-32</div>
+                  </div>
+                  <div class="ga-note-strip">
+                    仅启用 <code>Add-Swap</code> 与 <code>Replace-Target</code>（权重 $0.5 : 0.5 : 0$，禁用还原算子以专注推高分差）；整批并行使<strong>耗时几乎零增加（$1.451\text{s} \to 1.459\text{s}$），平均分差显著净增 $+0.254$</strong>。
+                  </div>
+                </div>
+
+                <!-- Problem B Dynamic Tightening + Greedy Backward Pruning -->
+                <div class="spec-card ga-spec-compact">
+                  <div class="spec-card-head" style="font-size:15px;">
+                    <span class="sa-h-tag prob-b">Problem B</span>
+                    <span>动态收紧上界 + 贪心回退剪枝（Greedy Backward Pruning）</span>
+                  </div>
+                  <div class="ga-prune-formula">
+                    <span>发现新攻破解 $k^*_{\text{best}}$ 后立即收紧交叉/变异半径：</span>
+                    <strong>$K_{\text{active}} = \min\!\big(N,\; \max(2,\; k^*_{\text{best}} - 1)\big)$</strong>
+                  </div>
+                  <div class="ga-mini-pipeline">
+                    <div class="ga-mp-step">6 块成功分错</div>
+                    <span class="ga-mp-arr">→</span>
+                    <div class="ga-mp-step">逐个错位块试探 <code>revert</code></div>
+                    <span class="ga-mp-arr">→</span>
+                    <div class="ga-mp-step hi">仍保持分错 $\mathcal{L} > 0$ ?</div>
+                    <span class="ga-mp-arr">→</span>
+                    <div class="ga-mp-step hi">永久剔除冗余 · 压至 2 块</div>
+                  </div>
+                  <div class="ga-prune-subgrid">
+                    <div class="ga-ps-box">
+                      <span class="ga-ps-lbl">示意：</span>
+                      <span class="ptile xs pA">A</span>↔<span class="ptile xs pB">B</span> + <span class="ptile xs pC">C</span>↔<span class="ptile xs pD">D</span>
+                      <strong style="color:#059669;">$\to$ 留</strong>
+                      <span class="ptile xs pA">A</span>↔<span class="ptile xs pB">B</span> ($k^*=2$)
+                    </div>
+                    <div class="ga-ps-box">
+                      每次还原试探均计入 $Q=2000$；单图耗时 $2.31\text{s}$，<strong>仍比 SA 快 $7.1\times$</strong>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right Card: Step-by-Step Operator Ablation -->
+              <div class="spec-card metric-card ga-abl-panel">
+                <div class="spec-card-head" style="font-size:15.5px;">
+                  <span class="spec-badge">算子消融</span>
+                  <span>GA 各组件净收益验证（100 图同预算）</span>
+                </div>
+
+                <!-- Upper Half: Problem A Margin Progress Bars -->
+                <div class="ga-abl-block">
+                  <div class="ga-abl-subhead">
+                    <span>Problem A 平均最大分差 $\mathcal{L}$（$K = 16$，越大越强）</span>
+                  </div>
+                  <div class="ga-bar-list">
+                    <div class="ga-bar-item">
+                      <div class="ga-bar-meta">
+                        <span>PMX + Repair GA（传统交叉 + 随机修复）</span>
+                        <span class="ga-mono">+0.666 <small>(ASR 60%)</small></span>
+                      </div>
+                      <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:46%;background:#94a3b8;"></div></div>
+                    </div>
+                    <div class="ga-bar-item">
+                      <div class="ga-bar-meta">
+                        <span>Sparse GA（换用保界稀疏轮换交叉）</span>
+                        <span class="ga-mono" style="color:#2563eb;">+1.055 <small>(+0.389 · ASR 66%)</small></span>
+                      </div>
+                      <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:74%;background:#3b82f6;"></div></div>
+                    </div>
+                    <div class="ga-bar-item win">
+                      <div class="ga-bar-meta">
+                        <span><strong>Sparse Memetic GA（+ 周期局部强化）</strong></span>
+                        <span class="ga-mono" style="color:#059669;"><strong>+1.309</strong> <small>(+0.254 · ASR 67%)</small></span>
+                      </div>
+                      <div class="prob-bar-bg"><div class="prob-bar-fill" style="width:94%;background:#059669;"></div></div>
+                    </div>
+                  </div>
+                  <div class="ga-sig-foot">
+                    成对 Wilcoxon 检验：<strong>$p = 0.0001$</strong> (vs Sparse GA) · <strong>$p &lt; 0.0001$</strong> (vs PMX)
+                  </div>
+                </div>
+
+                <!-- Lower Half: Problem B Median k* -->
+                <div class="ga-abl-block">
+                  <div class="ga-abl-subhead">
+                    <span>Problem B 中位最少错位块数 $k^*$（越小越强）</span>
+                  </div>
+                  <div class="ga-kb-list">
+                    <div class="ga-kb-row bad">
+                      <span>PMX + Repair GA</span>
+                      <span class="ga-mono"><strong>96 块</strong> (50–132)</span>
+                      <span class="ga-kb-pill bad">$k^*\le 6$: 7.0%</span>
+                    </div>
+                    <div class="ga-kb-row">
+                      <span>Sparse GA（无剪枝）</span>
+                      <span class="ga-mono"><strong>11 块</strong> (4–33)</span>
+                      <span class="ga-kb-pill">$k^*\le 6$: 41.0%</span>
+                    </div>
+                    <div class="ga-kb-row win">
+                      <span><strong>Sparse Memetic GA</strong></span>
+                      <span class="ga-mono" style="color:#059669;"><strong>11 块</strong> (3–29)</span>
+                      <span class="ga-kb-pill win">$k^*\le 6$: 42.0%</span>
+                    </div>
+                  </div>
+                  <div class="ga-sig-foot">
+                    Full-Capped Wilcoxon：<strong>$p = 0.038$</strong> (vs Sparse GA，四分位距明显收窄) · <strong>$p &lt; 0.0001$</strong> (vs PMX)
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 10 (Member 3 - Page 3): 同预算双路线实证横评 ==================== -->
+        <section class="slide" data-slide="9">
+          <div class="slide-top">
+            <span class="section-pill">07 实证对比（汪鑫）· 同预算双路线全面横评</span>
+            <span class="page-num">10 / 11</span>
+          </div>
+          <h2 class="slide-title">同等 2,000 次查询下，SA 与稀疏混合 GA 各自胜在哪里？</h2>
+          <p class="slide-lead">
+            <code>DeiT-T/16</code> · 100 张 ImageNet 干净样本 · 严格同预算 $Q = 2000$：<strong>SA 单图终点略强，Sparse Memetic GA 借 GPU 种群批评估，用不到 1/10 的时间追平攻破率</strong>。
+          </p>
+
+          <div class="slide-body">
+            <!-- Top Row: Convergence Plot (2.95:1) + k* CDF Plot (1.49:1) -->
+            <div class="ga-emp-top">
+              <div class="panel-card ga-fig-card">
+                <div class="panel-label" style="margin-bottom:6px;">
+                  <span>Problem A 收敛轨迹与累计攻破率（$K = 16, N = 196$）</span>
+                  <span class="report-note-badge">前 500 次查询 Memetic GA 率先越过 $\mathcal{L}=0$ 线</span>
+                </div>
+                <div class="ga-img-holder">
+                  <img src="assets/ppt_fig1_convergence_problem_a.png" alt="Problem A Convergence" />
+                </div>
+              </div>
+
+              <div class="panel-card ga-fig-card">
+                <div class="panel-label" style="margin-bottom:6px;">
+                  <span>Problem B · $k^*$ 累积分布</span>
+                  <span class="report-note-badge">$k^*=2$ 达 21% · $k^*\le 6$ 达 42%</span>
+                </div>
+                <div class="ga-img-holder">
+                  <img src="assets/ppt_fig2_kstar_cdf_problem_b.png" alt="Problem B k* CDF" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Main Comparison Table + Speed/Quality Tradeoff Card -->
+            <div class="ga-emp-bot">
+              <div class="table-card ga-main-tbl-card">
+                <div class="table-card-header" style="padding:7px 14px;">
+                  <span class="table-card-title" style="font-size:13.8px;">同预算主对比表 · 100 图 · seed = 42</span>
+                  <span class="report-note-badge" style="font-size:11.3px;">3 种子 [42–44] 分差：Memetic 1.314±0.015 vs SA 1.456±0.028</span>
+                </div>
+                <table class="comp-table ga-dense-table">
+                  <thead>
+                    <tr>
+                      <th>求解方法</th>
+                      <th>Prob A 分差 $\mathcal{L}\uparrow$</th>
+                      <th>Prob A 攻破率 $\uparrow$</th>
+                      <th>Prob A 耗时 $\downarrow$</th>
+                      <th>Prob B 中位 $k^*$ (IQR) $\downarrow$</th>
+                      <th>$k^*\le 6$ 占比 $\uparrow$</th>
+                      <th>Prob B 耗时 $\downarrow$</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="dim-col">Budgeted Random</td>
+                      <td>-1.048</td>
+                      <td>35.0%</td>
+                      <td>0.88 s</td>
+                      <td>76 (7–165)</td>
+                      <td>24.0%</td>
+                      <td>0.78 s</td>
+                    </tr>
+                    <tr>
+                      <td class="dim-col">PMX + Repair GA</td>
+                      <td>+0.666</td>
+                      <td>60.0%</td>
+                      <td>1.06 s</td>
+                      <td>96 (50–132)</td>
+                      <td>7.0%</td>
+                      <td>1.05 s</td>
+                    </tr>
+                    <tr>
+                      <td class="dim-col">Sparse GA</td>
+                      <td>+1.055</td>
+                      <td>66.0%</td>
+                      <td>1.45 s</td>
+                      <td>11 (4–33)</td>
+                      <td>41.0%</td>
+                      <td>1.56 s</td>
+                    </tr>
+                    <tr class="row-memetic">
+                      <td class="dim-col"><strong>Sparse Memetic GA</strong></td>
+                      <td><strong>+1.309</strong></td>
+                      <td><strong>67.0%</strong></td>
+                      <td><strong>1.46 s</strong></td>
+                      <td><strong>11 (3–29)</strong></td>
+                      <td><strong>42.0%</strong></td>
+                      <td><strong>2.31 s</strong></td>
+                    </tr>
+                    <tr class="row-sa">
+                      <td class="dim-col"><strong>Simulated Annealing</strong></td>
+                      <td><strong>+1.443</strong></td>
+                      <td><strong>68.0%</strong></td>
+                      <td>16.85 s</td>
+                      <td><strong>10 (4–20)</strong></td>
+                      <td><strong>42.0%</strong></td>
+                      <td>16.49 s</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="spec-card metric-card ga-tradeoff-card">
+                <div class="spec-card-head" style="font-size:14.5px;">
+                  <span class="spec-badge">效率 vs 质量</span>
+                  <span>双路线核心权衡</span>
+                </div>
+                <div class="ga-speedup-pair">
+                  <div class="ga-sp-box">
+                    <div class="ga-sp-lbl">Prob A 批并行加速</div>
+                    <div class="ga-sp-num">11.5×</div>
+                    <div class="ga-sp-sub">1.46 s vs SA 16.85 s</div>
+                  </div>
+                  <div class="ga-sp-box">
+                    <div class="ga-sp-lbl">Prob B 批并行加速</div>
+                    <div class="ga-sp-num">7.1×</div>
+                    <div class="ga-sp-sub">2.31 s vs SA 16.49 s</div>
+                  </div>
+                </div>
+                <div class="ga-tradeoff-notes">
+                  <div>• <strong>SA</strong>：单链低温精细收口，终点分差与中位 $k^*=10$ 略优；</div>
+                  <div>• <strong>Memetic GA</strong>：前期爆发力强，耗时降一个数量级且攻破率紧咬（67% vs 68%）。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SLIDE 11 (Member 3 - Page 4): 可扩展性与全项目总结 ==================== -->
+        <section class="slide" data-slide="10">
+          <div class="slide-top">
+            <span class="section-pill">08 扩展性与结论（汪鑫）· 高维网格反超与全项目审计总结</span>
+            <span class="page-num">11 / 11</span>
+          </div>
+          <h2 class="slide-title">网格加密 16 倍后谁更稳？本项目的审计结论是什么？</h2>
+          <p class="slide-lead">
+            当 $N$ 从 $49$ 增至 $784$（可行空间暴涨至 $6.43\times 10^{45}$），单链 SA 的随机游走相对变稀；<strong>种群并行 + 交换环拼接让 Sparse Memetic GA 实现攻破率反超</strong>。
+          </p>
+
+          <div class="slide-body">
+            <!-- Top Row: Scalability 3-panel plot + N=784 Overtake Metric Card -->
+            <div class="ga-scale-top">
+              <div class="panel-card ga-fig-card">
+                <div class="panel-label" style="margin-bottom:5px;">
+                  <span>网格规模可扩展性测试：$N = 49\;(7\times 7) \to 196\;(14\times 14) \to 784\;(28\times 28)$（50 图，$K=16, Q=2000$）</span>
+                </div>
+                <div class="ga-img-holder">
+                  <img src="assets/ppt_fig3_scalability.png" alt="Grid Scalability N=49 to 784" />
+                </div>
+              </div>
+
+              <div class="spec-card metric-card ga-overtake-card">
+                <div class="spec-card-head" style="font-size:14.5px;">
+                  <span class="spec-badge">$N = 784$</span>
+                  <span>高维细网格大规模反超</span>
+                </div>
+                <div class="ga-ov-box win">
+                  <div class="ga-ov-lbl">$28\times 28$ 网格攻破率（空间 $6.43\times 10^{45}$）</div>
+                  <div class="ga-ov-val">74.0% <span>vs SA 68.0%</span></div>
+                  <div class="ga-ov-sub">多轨迹交换环重组在高维空间覆盖更广</div>
+                </div>
+                <div class="ga-ov-box">
+                  <div class="ga-ov-lbl">单图墙钟耗时随维度增长近乎恒定</div>
+                  <div class="ga-ov-val blue">~10× <span>持续领先</span></div>
+                  <div class="ga-ov-sub">Memetic 1.0–1.2 s/图 vs SA 10.3–10.8 s/图</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Bottom Row: Cropped 4-Panel Reel->Rifle Case + Whole-Project 3 Takeaways -->
+            <div class="ga-scale-bot">
+              <div class="panel-card ga-case-card">
+                <div class="panel-label" style="margin-bottom:6px;">
+                  <span>真实案例因果对照（Sparse Memetic GA 搜索结果 · 仅换 1 对块 $k^* = 2$）</span>
+                  <span style="color:#dc2626;">99% 像素位置未动</span>
+                </div>
+                <div class="ga-reel-grid">
+                  <div class="ga-reel-item">
+                    <div class="ga-reel-img"><img src="assets/reel_a.png" alt="(a) 原图" /></div>
+                    <div class="ga-reel-cap ok">(a) 原图 · reel 57.9% ✓</div>
+                  </div>
+                  <div class="ga-reel-item">
+                    <div class="ga-reel-img"><img src="assets/reel_b.png" alt="(b) 随机换2块" /></div>
+                    <div class="ga-reel-cap ok">(b) 随机 2 块 · reel 57.7% ✓</div>
+                  </div>
+                  <div class="ga-reel-item">
+                    <div class="ga-reel-img amber"><img src="assets/reel_c.png" alt="(c) 涂灰同2块" /></div>
+                    <div class="ga-reel-cap amber">(c) 涂灰同 2 块 · reel 34.0% ✓</div>
+                  </div>
+                  <div class="ga-reel-item">
+                    <div class="ga-reel-img bad"><img src="assets/reel_d.png" alt="(d) 搜索换2块" /></div>
+                    <div class="ga-reel-cap bad">(d) 搜索 2 块 · rifle 37.1% ✗</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="handoff-banner ga-summary-banner">
+                <div class="handoff-head" style="font-size:15px;">
+                  ✓ 全项目总结：有界离散置换组合优化与双路线选型指南
+                </div>
+                <div class="ga-takeaway-stack">
+                  <div class="ga-tk-row">
+                    <span class="ga-tk-num">01 建模贡献</span>
+                    <span>以有界 0-1 置换规划戳破随机打乱“平稳假象”（$K=16$：随机准确率 <strong>94.2%</strong> $\to$ 最坏搜索 <strong>38.0%</strong>）。</span>
+                  </div>
+                  <div class="ga-tk-row">
+                    <span class="ga-tk-num">02 结构算子</span>
+                    <span>保界三算子 + 不相交交换环无损交叉与回退剪枝，将最小翻转块数中位数从传统 PMX 的 <strong>96 块压至 10–11 块</strong>。</span>
+                  </div>
+                  <div class="ga-tk-row">
+                    <span class="ga-tk-num">03 双线选型</span>
+                    <span>单图离线极限深挖选 <strong>SA</strong>（分差 $+1.443,\; k^*=10$）；高吞吐批量审计与高维细网格选 <strong>Memetic GA</strong>（快 $7\sim 11.5\times$，$N=784$ 达 <strong>74.0%</strong>）。</span>
+                  </div>
                 </div>
               </div>
             </div>
