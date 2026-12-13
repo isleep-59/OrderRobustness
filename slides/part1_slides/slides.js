@@ -1,5 +1,5 @@
 (function () {
-  const TOTAL_SLIDES = 11;
+  const TOTAL_SLIDES = 10;
   let currentSlide = 0;
 
   // Responsive 16:9 scaling without scrollbars
@@ -539,6 +539,36 @@
     }, 560);
   }
 
+  // ---------------- SLIDE 8 (Part 3 - Page 1): Sparse Disjoint Pair Crossover Steps ----------------
+  let p3CrossStep = 0;
+
+  function applyP3CrossStep(step, { instant = false } = {}) {
+    p3CrossStep = Math.max(0, Math.min(3, step));
+    const card = document.getElementById("p3CrossCard");
+    if (card) {
+      if (instant) {
+        card.classList.add("no-anim");
+        card.dataset.step = String(p3CrossStep);
+        void card.offsetHeight;
+        card.classList.remove("no-anim");
+      } else {
+        card.classList.remove("no-anim");
+        card.dataset.step = String(p3CrossStep);
+      }
+    }
+
+    document.querySelectorAll("#p3CrossTabs button").forEach((btn, i) => {
+      const isCurrent = i + 1 === p3CrossStep;
+      btn.classList.toggle("active", isCurrent);
+      btn.setAttribute("aria-pressed", String(isCurrent));
+    });
+
+    const nextBtn = document.getElementById("p3CrossNextBtn");
+    if (nextBtn) {
+      nextBtn.textContent = p3CrossStep < 3 ? "下一步 ▶" : "下一页 →";
+    }
+  }
+
   // ---------------- Slide & Build-Step Navigation ----------------
   function goToSlide(index, { fromBackward = false } = {}) {
     currentSlide = Math.max(0, Math.min(TOTAL_SLIDES - 1, index));
@@ -561,6 +591,8 @@
       applyP1BgStep(fromBackward ? 3 : 0, { instant: fromBackward });
     } else if (currentSlide === 4) {
       applySaOpStep(fromBackward ? SA_OP_CONFIGS.length - 1 : 0, { instant: fromBackward });
+    } else if (currentSlide === 7) {
+      applyP3CrossStep(fromBackward ? 3 : 0, { instant: fromBackward });
     }
   }
 
@@ -570,6 +602,8 @@
       applyP1BgStep(p1BgStep + 1);
     } else if (currentSlide === 4 && saOpStep < SA_OP_CONFIGS.length - 1) {
       applySaOpStep(saOpStep + 1);
+    } else if (currentSlide === 7 && p3CrossStep < 3) {
+      applyP3CrossStep(p3CrossStep + 1);
     } else if (currentSlide < TOTAL_SLIDES - 1) {
       goToSlide(currentSlide + 1);
     }
@@ -580,6 +614,8 @@
       applyP1BgStep(p1BgStep - 1, { instant: true });
     } else if (currentSlide === 4 && saOpStep > 0) {
       applySaOpStep(saOpStep - 1, { instant: true });
+    } else if (currentSlide === 7 && p3CrossStep > 0) {
+      applyP3CrossStep(p3CrossStep - 1, { instant: true });
     } else if (currentSlide > 0) {
       goToSlide(currentSlide - 1, { fromBackward: true });
     }
@@ -605,6 +641,7 @@
     applyP1BgStep(0, { instant: true });
     initSaSlide8();
     applySaOpStep(0, { instant: true });
+    applyP3CrossStep(0, { instant: true });
 
     const dotsWrap = document.getElementById("navDots");
     if (dotsWrap) {
@@ -645,6 +682,19 @@
       else goToSlide(5);
     });
 
+    // Slide 8 (Part 3 disjoint pair packing) manual controls
+    document.getElementById("p3CrossResetBtn")?.addEventListener("click", () => applyP3CrossStep(0));
+    document.querySelectorAll("#p3CrossTabs button").forEach((btn, idx) => {
+      btn.addEventListener("click", () => applyP3CrossStep(idx + 1));
+    });
+    document.getElementById("p3CrossNextBtn")?.addEventListener("click", () => {
+      if (p3CrossStep < 3) applyP3CrossStep(p3CrossStep + 1);
+      else goToSlide(8);
+    });
+    document.getElementById("p3FlowStage")?.addEventListener("click", () => {
+      if (p3CrossStep < 3) applyP3CrossStep(p3CrossStep + 1);
+    });
+
     // Keyboard steps through page animations first, just like PowerPoint!
     document.addEventListener("keydown", (e) => {
       if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
@@ -665,7 +715,7 @@
         goToSlide(h - 1);
       }
     });
-    window.deckCtrl = { goToSlide, stepForward, stepBackward, applyP1BgStep, applySaOpStep };
+    window.deckCtrl = { goToSlide, stepForward, stepBackward, applyP1BgStep, applySaOpStep, applyP3CrossStep };
     requestAnimationFrame(renderSwapCanvas);
     tryRenderMath();
   });
