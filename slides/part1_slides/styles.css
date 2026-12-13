@@ -4317,3 +4317,56 @@ html, body {
   font-weight: 800;
   color: var(--primary);
 }
+
+.slide[data-slide="4"] .sa-handoff-strip {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.slide[data-slide="4"] .sa-handoff-item {
+  font-size: 15px;
+  padding: 10px 13px;
+}
+
+.slide[data-slide="4"] .sa-context-card {
+  justify-content: center;
+  gap: 20px;
+}
+
+.slide[data-slide="4"] .sa-op-desc {
+  font-size: 14px;
+  text-align: center;
+}
+
+.slide[data-slide="5"] .sa-formula-panel {
+  justify-content: center;
+  gap: 16px;
+}
+
+.slide[data-slide="5"] .sa-form-card,
+.slide[data-slide="5"] .sa-ab-card {
+  padding: 14px 16px;
+  gap: 9px;
+}
+
+.slide[data-slide="5"] .sa-ab-route {
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.slide[data-slide="6"] .sa-plot-wrap img {
+  max-height: 415px;
+}
+
+.slide[data-slide="6"] .sa-r-val {
+  font-size: 19px;
+}
+
+.slide[data-slide="6"] .sa-abl-card {
+  justify-content: center;
+  gap: 18px;
+}
+
+.slide[data-slide="6"] .sa-abl-margin {
+  font-size: 16px;
+  color: var(--ink-body);
+}

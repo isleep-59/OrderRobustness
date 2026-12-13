@@ -508,33 +508,29 @@
         <!-- ==================== SLIDE 5 (Member 2 - Page 1): 保界稀疏邻域三算子 ==================== -->
         <section class="slide" data-slide="4">
           <div class="slide-top">
-            <span class="section-pill part2-pill">05 路线一（毕梓煊）· 模拟退火 (SA) · 保界稀疏邻域设计</span>
+            <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
             <span class="page-num">05 / 11</span>
           </div>
-          <h2 class="slide-title">怎样保证每一步都最多移动 $K$ 块？保界稀疏三算子邻域</h2>
+          <h2 class="slide-title">怎样保证错位块数不超过 $K$？</h2>
 
-          <!-- 承接上一位同学的数学模型（两行精简承接 + 起点与抽样权重补齐） -->
+          <!-- 承接上一位同学的数学模型 -->
           <div class="sa-handoff-strip">
             <div class="sa-handoff-item">
               <span class="sa-h-tag prob-a">Problem A</span>
-              <span>给定错位上限 $k \le K$，最大化错对分差 $\mathcal{L}(P)$（主实验取 <strong>$K = 16$</strong>）</span>
+              <span>固定 $k \le K$，最大化错对分差 $\mathcal{L}$</span>
             </div>
             <div class="sa-handoff-item">
               <span class="sa-h-tag prob-b">Problem B</span>
-              <span>要求成功分错 $\mathcal{L}(P) > 0$，最小化错位块数 $k = d_H(P)$</span>
-            </div>
-            <div class="sa-handoff-item">
-              <span class="sa-h-tag rule">采样策略</span>
-              <span>从原图 $k=0$ 起步，按 <strong>$0.45 : 0.40 : 0.15$</strong> 在当前可行动作中抽样</span>
+              <span>要求 $\mathcal{L} > 0$，最小化错位块数 $k$</span>
             </div>
           </div>
 
           <div class="slide-body">
             <div class="anim-toolbar">
               <div class="step-tabs" id="saOpTabs">
-                <button class="step-tab active">① Add-Swap（新增互换 · $k:2\to 4$）</button>
-                <button class="step-tab">② Replace-Target（更换搭档 · $k:2\to 2$）</button>
-                <button class="step-tab">③ Revert-Step（局部还原 · $k:3\to 2$）</button>
+                <button class="step-tab active">新增互换</button>
+                <button class="step-tab">更换搭档</button>
+                <button class="step-tab">局部还原</button>
               </div>
               <div class="anim-actions">
                 <button class="ctrl-btn" id="saOpReplayBtn">↻ 重播色块动作</button>
@@ -546,16 +542,11 @@
               <!-- Left: 14x14 Puzzle Grid Context with Zoomed 2x2 Window -->
               <div class="sa-context-card">
                 <div class="sa-ctx-head">
-                  <span>$14 \times 14$ 拼图网格 ($N=196$)</span>
-                  <span class="sa-ctx-sub">局部放大示意</span>
+                  <span>$14 \times 14$ 拼图网格</span>
                 </div>
                 <div class="sa-mini14-wrap">
                   <div class="sa-mini14-grid" id="saMini14Grid"></div>
-                  <div class="sa-zoom-callout">放大局部 4 个槽位 (A, B, C, D)</div>
-                </div>
-                <div class="sa-ctx-legend">
-                  <div class="sa-leg-row"><span class="sa-dot fixed"></span><span>浅灰块：未动原位块（占全图 90%+）</span></div>
-                  <div class="sa-leg-row"><span class="sa-dot moved"></span><span>彩色字母块：参与局部交换的活跃块</span></div>
+                  <div class="sa-zoom-callout">放大 4 个槽位</div>
                 </div>
               </div>
 
@@ -565,81 +556,73 @@
                 <div class="sa-op-card active" id="saOpCard0" data-op="0">
                   <div class="sa-op-top">
                     <div>
-                      <div class="sa-op-name">1. Add-Swap（新增互换）</div>
-                      <div class="sa-op-cond">剩余预算至少 2 块（$k \le K - 2$）· 权重 0.45</div>
+                      <div class="sa-op-name">Add-Swap</div>
+                      <div class="sa-op-cond">剩余预算至少 2 块</div>
                     </div>
                     <div class="sa-k-pill" id="saKPill0">k : 2 → 4</div>
                   </div>
                   <div class="sa-ba-stage">
                     <div class="sa-board-col">
-                      <div class="sa-board-lbl">动作前 ($k=2$)</div>
+                      <div class="sa-board-lbl">动作前</div>
                       <div class="sa-board2x2" id="saBefore0"></div>
                     </div>
                     <div class="sa-ba-arrow">→</div>
                     <div class="sa-board-col">
-                      <div class="sa-board-lbl">动作后 ($k=4$)</div>
+                      <div class="sa-board-lbl">动作后</div>
                       <div class="sa-board2x2 live" id="saAfter0"></div>
                     </div>
                   </div>
-                  <div class="sa-op-desc">
-                    保留 <strong>A、B</strong> 互换，再对调两个原先在原位的块 <strong>C、D</strong>（探索新脆弱块对）。
-                  </div>
+                  <div class="sa-op-desc">新增一对互换</div>
                 </div>
 
                 <!-- Operator 2: Replace-Target -->
                 <div class="sa-op-card" id="saOpCard1" data-op="1">
                   <div class="sa-op-top">
                     <div>
-                      <div class="sa-op-name">2. Replace-Target（更换搭档）</div>
-                      <div class="sa-op-cond">已错位 $k \ge 2$ 且有原位块 · 权重 0.40</div>
+                      <div class="sa-op-name">Replace-Target</div>
                     </div>
                     <div class="sa-k-pill" id="saKPill1">k : 2 → 2</div>
                   </div>
                   <div class="sa-ba-stage">
                     <div class="sa-board-col">
-                      <div class="sa-board-lbl">动作前 ($k=2$)</div>
+                      <div class="sa-board-lbl">动作前</div>
                       <div class="sa-board2x2" id="saBefore1"></div>
                     </div>
                     <div class="sa-ba-arrow">→</div>
                     <div class="sa-board-col">
-                      <div class="sa-board-lbl">动作后 ($k=2$)</div>
+                      <div class="sa-board-lbl">动作后</div>
                       <div class="sa-board2x2 live" id="saAfter1"></div>
                     </div>
                   </div>
-                  <div class="sa-op-desc">
-                    把 A、B 的互换改为 <strong>A、C 互换</strong>，同时 <strong>B 归位</strong>（不增加块数预算，精细换搭档）。
-                  </div>
+                  <div class="sa-op-desc">更换搭档，块数不变</div>
                 </div>
 
                 <!-- Operator 3: Revert-Step -->
                 <div class="sa-op-card" id="saOpCard2" data-op="2">
                   <div class="sa-op-top">
                     <div>
-                      <div class="sa-op-name">3. Revert-Step（局部还原）</div>
-                      <div class="sa-op-cond">已错位 $k \ge 2$ · 权重 0.15</div>
+                      <div class="sa-op-name">Revert-Step</div>
                     </div>
                     <div class="sa-k-pill" id="saKPill2">k : 3 → 2</div>
                   </div>
                   <div class="sa-ba-stage">
                     <div class="sa-board-col">
-                      <div class="sa-board-lbl">动作前 ($k=3$ 循环)</div>
+                      <div class="sa-board-lbl">动作前</div>
                       <div class="sa-board2x2" id="saBefore2"></div>
                     </div>
                     <div class="sa-ba-arrow">→</div>
                     <div class="sa-board-col">
-                      <div class="sa-board-lbl">动作后 ($k=2$)</div>
+                      <div class="sa-board-lbl">动作后</div>
                       <div class="sa-board2x2 live" id="saAfter2"></div>
                     </div>
                   </div>
-                  <div class="sa-op-desc">
-                    把 A、B、C 的三块循环改为 <strong>A、C 互换，B 归位</strong>（腾出预算并剔除冗余移动）。
-                  </div>
+                  <div class="sa-op-desc">让原块归位</div>
                 </div>
               </div>
             </div>
 
             <div class="budget-foot-pill" style="font-size:13.2px;padding:7px 14px;">
-              ✓ 保界不变量：每个位置恰好放一块（严格双射、无需事后修复），且每一步始终满足 $k \le K$。
+              每个位置恰好放一块，始终满足 $k \le K$。
             </div>
           </div>
         </section>
@@ -647,21 +630,18 @@
         <!-- ==================== SLIDE 6 (Member 2 - Page 2): 为什么接受劣解 & 退火准则 ==================== -->
         <section class="slide" data-slide="5">
           <div class="slide-top">
-            <span class="section-pill part2-pill">05 路线一（毕梓煊）· 模拟退火 (SA) · Metropolis 接受准则</span>
+            <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
             <span class="page-num">06 / 11</span>
           </div>
-          <h2 class="slide-title">候选得分变差了，为什么还可能接受？模拟退火跳出局部极值</h2>
-          <p class="slide-lead">
-            贪心爬山遇到降分立刻拒绝，极易停在局部小峰顶；<strong>模拟退火（SA）</strong>在高温期允许按概率接受一次降分，跨过低谷找到更脆弱的排列。
-          </p>
+          <h2 class="slide-title">模拟退火为什么接受降分？</h2>
 
           <div class="slide-body">
             <div class="sa-mech-cols">
               <!-- Left: Bimodal Landscape SVG + 4-Step Pipeline -->
               <div class="sa-landscape-panel">
                 <div class="panel-label" style="margin-bottom:6px;">
-                  <span>双峰目标景观示意：贪心爬山 vs 模拟退火</span>
-                  <span style="color:#059669;">★ 旁路锁定历史最佳解</span>
+                  <span>搜索路径示意</span>
+                  <span style="color:#059669;">保留历史最佳解</span>
                 </div>
 
                 <div class="sa-svg-box">
@@ -682,8 +662,8 @@
                     <!-- Axes -->
                     <line x1="42" y1="212" x2="518" y2="212" stroke="#94a3b8" stroke-width="1.6" />
                     <line x1="42" y1="212" x2="42" y2="22" stroke="#94a3b8" stroke-width="1.6" />
-                    <text x="280" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">离散排列邻域搜索轨迹 P</text>
-                    <text x="16" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 118)">优化目标得分</text>
+                    <text x="280" y="236" text-anchor="middle" font-size="12" font-weight="700" fill="#475569">搜索路径</text>
+                    <text x="16" y="118" text-anchor="middle" font-size="12" font-weight="700" fill="#475569" transform="rotate(-90 16 118)">错对分差</text>
 
                     <!-- Misclassification threshold y=0 dashed line -->
                     <line x1="42" y1="138" x2="514" y2="138" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.65" />
@@ -700,37 +680,31 @@
                     <!-- Greedy Climb arrow stopping at Local Peak 1 -->
                     <path d="M 68 180 C 102 152, 130 120, 160 113" fill="none" stroke="#64748b" stroke-width="2.2" stroke-dasharray="4 3" marker-end="url(#arrowAmber)" />
                     <circle cx="175" cy="112" r="6.5" fill="#f59e0b" stroke="#ffffff" stroke-width="2" />
-                    <rect x="78" y="64" width="174" height="36" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" />
-                    <text x="165" y="79" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">贪心爬山停在局部峰顶</text>
-                    <text x="165" y="93" text-anchor="middle" font-size="10.2" font-weight="600" fill="#92400e">只接受升分，遇下坡立刻卡住</text>
+                    <rect x="92" y="72" width="146" height="28" rx="7" fill="#fffbeb" stroke="#f59e0b" stroke-width="1.4" />
+                    <text x="165" y="90" text-anchor="middle" font-size="11.5" font-weight="800" fill="#b45309">爬山停在局部峰顶</text>
 
                     <!-- SA Uphill -> Downhill accept -> Higher Peak 2 -->
                     <path d="M 184 114 C 214 120, 235 153, 263 158" fill="none" stroke="#d97706" stroke-width="2.6" marker-end="url(#arrowAmber)" />
-                    <rect x="200" y="169" width="152" height="33" rx="7" fill="#fff7ed" stroke="#fb923c" stroke-width="1.3" />
-                    <text x="276" y="183" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">高温期概率接受降分</text>
-                    <text x="276" y="196" text-anchor="middle" font-size="10.2" font-weight="700" fill="#9a3412">P = exp(Δ / T) 跨过低谷</text>
+                    <rect x="202" y="171" width="148" height="28" rx="7" fill="#fff7ed" stroke="#fb923c" stroke-width="1.3" />
+                    <text x="276" y="189" text-anchor="middle" font-size="11" font-weight="800" fill="#c2410c">高温时可接受降分</text>
 
                     <path d="M 281 156 C 322 132, 355 62, 393 48" fill="none" stroke="#059669" stroke-width="3" marker-end="url(#arrowGreen)" />
                     <circle cx="405" cy="46" r="8" fill="#059669" stroke="#ffffff" stroke-width="2.2" />
-                    <rect x="330" y="8" width="186" height="29" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
-                    <text x="423" y="27" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">★ SA 抵达更高峰（记录历史最佳）</text>
+                    <rect x="362" y="8" width="122" height="29" rx="7" fill="#ecfdf5" stroke="#059669" stroke-width="1.5" />
+                    <text x="423" y="27" text-anchor="middle" font-size="12" font-weight="800" fill="#065f46">SA 到达更高峰</text>
                   </svg>
                 </div>
 
                 <!-- 4-step workflow loop -->
                 <div class="sa-flow-box">
                   <div class="sa-flow-steps">
-                    <span class="sa-f-node">① 生成可行邻居</span>
+                    <span class="sa-f-node">生成候选</span>
                     <span class="sa-f-arr">→</span>
-                    <span class="sa-f-node">② 查询模型评分</span>
+                    <span class="sa-f-node">模型评分</span>
                     <span class="sa-f-arr">→</span>
-                    <span class="sa-f-node active">③ 决定是否接受</span>
+                    <span class="sa-f-node active">接受或拒绝</span>
                     <span class="sa-f-arr">→</span>
-                    <span class="sa-f-node">④ 几何降温 $T_t$</span>
-                  </div>
-                  <div class="sa-flow-sub">
-                    <span>★ 旁路始终保留<strong>历史最佳解</strong>（不受后续降温游走影响）</span>
-                    <span>⏱ 单链逐步串行：$Q=2000$ 步/图（约 $16.8\text{s}$）</span>
+                    <span class="sa-f-node">降温</span>
                   </div>
                 </div>
               </div>
@@ -739,40 +713,31 @@
               <div class="sa-formula-panel">
                 <div class="sa-form-card">
                   <div class="sa-form-title">
-                    <span>1. 几何降温调度与 Metropolis 接受概率</span>
+                    <span>几何降温与接受概率</span>
                     <span class="sa-param-tag">$T_0 = 1.0 \to T_{\text{end}} = 0.01$</span>
                   </div>
                   <div class="sa-eq-row">
-                    <div>$$T_t = T_0 \left(\frac{T_{\text{end}}}{T_0}\right)^{\frac{t}{Q - 1}}, \qquad P(\text{接受 } P') = \begin{cases} 1, & P' \succeq P \\ \exp(\Delta / T_t), & P' \prec P \; (\Delta < 0) \end{cases}$$</div>
-                  </div>
-                  <div class="sa-eq-note">
-                    前期温度 $T_t$ 高，$\exp(\Delta/T_t)$ 较大，鼓励跨谷探索；后期 $T_t \to 0.01$，退化为精细爬山收口。
+                    <div>$$T_t = T_0 \left(\frac{T_{\text{end}}}{T_0}\right)^{\frac{t}{Q - 1}}, \qquad p_{\mathrm{accept}} = \begin{cases} 1, & P' \succeq P \\ \exp(\Delta / T_t), & P' \prec P \end{cases}$$</div>
                   </div>
                 </div>
 
                 <div class="sa-ab-card prob-a">
                   <div class="sa-ab-head">
-                    <span class="sa-h-tag prob-a">Problem A 流程</span>
-                    <span>固定上限 $k \le K=16$，持续推高误分分差</span>
+                    <span class="sa-h-tag prob-a">Problem A</span>
+                    <span>固定 $K=16$，持续提高分差</span>
                   </div>
                   <div class="sa-ab-route">
-                    原图 ($k=0$) $\to$ 生成 $k \le K$ 候选 $\to$ 按 $\Delta = \mathcal{L}(P') - \mathcal{L}(P)$ 决定接受 $\to$ 返回<strong>历史最高分排列</strong>
-                  </div>
-                  <div class="sa-ab-detail">
-                    候选分差提高或持平（$\Delta \ge 0$）直接接受；下降时以 $\exp(\Delta / T_t)$ 接受。<strong>找到误分类（$\mathcal{L}>0$）后仍继续优化更大分差。</strong>
+                    $\Delta = \mathcal{L}(P') - \mathcal{L}(P)$，返回分差最高的排列。
                   </div>
                 </div>
 
                 <div class="sa-ab-card prob-b">
                   <div class="sa-ab-head">
-                    <span class="sa-h-tag prob-b">Problem B 流程</span>
-                    <span>字典序两阶段目标：先攻破 $\mathcal{L}>0$，再压低错位块数 $k$</span>
+                    <span class="sa-h-tag prob-b">Problem B</span>
+                    <span>先让模型分错，再减少错位块</span>
                   </div>
                   <div class="sa-ab-route">
-                    原图 ($k=0$) $\to$ 按 $\mathcal{L}$ 搜索至首次分错 $\to$ 优先减少 $k$，全程保存<strong>最少块数的成功解</strong>
-                  </div>
-                  <div class="sa-ab-detail">
-                    <strong>代码精确优劣准则</strong>：① 已分错解一律优于未分错解；② 同为未分错时比较分差 $\mathcal{L}$；③ 一旦分错，<strong>优先接受错位块数 $k$ 更小的候选</strong>（同 $k$ 取 $\mathcal{L}$ 更大者），劣解按统一标量适应度差 $\Delta F = F(P') - F(P)$（分错奖励 $10^4 - 100k + \text{clip}(\mathcal{L},-50,50)$）以 $\exp(\Delta F/T_t)$ 概率接受，跳出冗余块组合陷阱。
+                    首次分错前提高 $\mathcal{L}$，分错后优先减小 $k$。返回错位最少的成功解。
                   </div>
                 </div>
               </div>
@@ -783,35 +748,30 @@
         <!-- ==================== SLIDE 7 (Member 2 - Page 3): 定向搜索结果与退火消融 ==================== -->
         <section class="slide" data-slide="6">
           <div class="slide-top">
-            <span class="section-pill part2-pill">05 路线一（毕梓煊）· 模拟退火 (SA) · 实验验证与退火消融</span>
+            <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
             <span class="page-num">07 / 11</span>
           </div>
-          <h2 class="slide-title">定向搜索能找到多脆弱的排列？准确率断崖下跌与退火消融</h2>
-          <p class="slide-lead">
-            在相同块数上限 $K$ 下，随机打乱与同位置涂灰遮挡仍保持高准确率，而 <strong>SA 定向搜索令准确率断崖暴跌</strong>；消融实验证实了退火跳出局部极值的统计显著增益。
-          </p>
+          <h2 class="slide-title">定向搜索把准确率降到了多少？</h2>
 
           <div class="slide-body">
             <div class="sa-res-cols">
               <!-- Left: K-Sweep Plot + 3 Highlighted Readings -->
               <div class="sa-chart-card">
                 <div class="panel-label" style="margin-bottom:6px;">
-                  <span>最大允许错位块数 $K$ vs 模型分类准确率（DeiT-T/16, $Q=2000$）</span>
-                  <span style="color:#dc2626;">越低代表越脆弱</span>
+                  <span>不同错位上限 $K$ 下的分类准确率</span>
+                  <span>每图 2,000 次查询</span>
                 </div>
                 <div class="sa-plot-wrap">
                   <img src="assets/sa_k_sweep.png" alt="SA K-Sweep Accuracy Curve" />
                 </div>
                 <div class="sa-readings-row">
                   <div class="sa-read-pill">
-                    <div class="sa-r-k">$K = 16$（仅动 8.2% 块）</div>
-                    <div class="sa-r-val">SA 降至 <strong style="color:#dc2626;">38.0%</strong></div>
-                    <div class="sa-r-sub">随机 94.2% · 同位置涂灰 72.0%</div>
+                    <div class="sa-r-k">$K = 16$</div>
+                    <div class="sa-r-val">SA <strong style="color:#dc2626;">38%</strong></div>
                   </div>
                   <div class="sa-read-pill danger">
-                    <div class="sa-r-k">$K = 32$（动 16.3% 块）</div>
-                    <div class="sa-r-val">随机 <strong>88.0%</strong> vs SA <strong style="color:#dc2626;">16.0%</strong></div>
-                    <div class="sa-r-sub">差距高达 72 个百分点（涂灰仍 68.0%）</div>
+                    <div class="sa-r-k">$K = 32$</div>
+                    <div class="sa-r-val">随机 <strong>88%</strong>，SA <strong style="color:#dc2626;">16%</strong></div>
                   </div>
                 </div>
               </div>
@@ -821,69 +781,41 @@
                 <div class="sa-abl-card">
                   <div class="sa-abl-header">
                     <span class="sa-abl-badge">退火消融</span>
-                    <span>SA（有退火） vs 贪心爬山（无退火，共享三算子）</span>
+                    <span>SA 与无退火爬山</span>
                   </div>
 
                   <!-- Hero metric: Problem B Median k* -->
                   <div class="sa-abl-hero">
-                    <div class="sa-abl-hero-lbl">Problem B · 逆转预测所需错位块数中位数 $k^*$（100 张图，越小越强）</div>
+                    <div class="sa-abl-hero-lbl">Problem B 最少错位块数（中位数）</div>
                     <div class="sa-kstar-compare">
                       <div class="sa-kstar-box win">
-                        <div class="k-method">模拟退火 (SA)</div>
+                        <div class="k-method">SA</div>
                         <div class="k-num">10 <span>块</span></div>
-                        <div class="k-iqr">IQR: 4–20 · 攻破率 98%</div>
                       </div>
                       <div class="sa-vs-tag">vs</div>
                       <div class="sa-kstar-box">
-                        <div class="k-method">无退火爬山 (HC)</div>
+                        <div class="k-method">爬山</div>
                         <div class="k-num">12 <span>块</span></div>
-                        <div class="k-iqr">IQR: 4–22 · 攻破率 98%</div>
                       </div>
                     </div>
                     <div class="sa-pval-banner">
-                      ✓ 成对 Wilcoxon 符号秩检验：<strong>$p = 0.006$</strong>（退火显著压低了所需移动块数）
+                      配对 Wilcoxon <strong>$p = 0.006$</strong>
                     </div>
                   </div>
 
                   <!-- Problem A ablation summary -->
                   <div class="sa-abl-suba">
                     <div class="sa-suba-head">
-                      <span>Problem A 消融补充（固定 $K=16, Q=2000$，100 张图）</span>
+                      <span>Problem A 平均最大分差</span>
                       <span class="sa-p-chip">$p = 0.019$</span>
                     </div>
-                    <table class="sa-mini-table">
-                      <thead>
-                        <tr>
-                          <th>方法</th>
-                          <th>攻破率 (ASR)</th>
-                          <th>平均最大分差 $\mathcal{L}$</th>
-                          <th>单图耗时</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr class="win-row">
-                          <td><strong>SA（几何退火）</strong></td>
-                          <td><strong>68.0%</strong></td>
-                          <td><strong>+1.443</strong></td>
-                          <td>16.85 s</td>
-                        </tr>
-                        <tr>
-                          <td>无退火爬山 (HC)</td>
-                          <td>66.0%</td>
-                          <td>+1.290</td>
-                          <td>16.34 s</td>
-                        </tr>
-                      </tbody>
-                    </table>
+                    <div class="sa-abl-margin">SA <strong>1.443</strong>，爬山 <strong>1.290</strong></div>
                   </div>
                 </div>
 
                 <!-- Smooth Handoff to Member 3 -->
                 <div class="sa-next-handoff">
-                  <div class="sa-nh-tag">引出下一部分 · 汪鑫</div>
-                  <div class="sa-nh-text">
-                    单链 SA 解质量高，但需<strong>逐步串行查询模型（~16.8s/图）</strong>。能否用<strong>种群无损交叉 + GPU 批处理并行</strong>大幅提速并扩展到更高维网格？
-                  </div>
+                  <div class="sa-nh-text">SA 串行查询约 <strong>16.85 秒/图</strong>。下一部分看 GPU 批处理。</div>
                 </div>
               </div>
             </div>
