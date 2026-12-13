@@ -1,5 +1,5 @@
 (function () {
-  const TOTAL_SLIDES = 11;
+  const TOTAL_SLIDES = document.querySelectorAll(".deck-stage > .slide").length;
   let currentSlide = 0;
 
   // Responsive 16:9 scaling without scrollbars
