@@ -101,10 +101,10 @@
           <div class="slide-body">
             <div class="anim-toolbar">
               <div class="step-tabs" id="p1BgTabs">
-                <button class="step-tab active">① ViT 切块 → Token</button>
-                <button class="step-tab">② 随机打乱 A (8 块 ✓)</button>
-                <button class="step-tab">③ 随机打乱 B (8 块 ✓)</button>
-                <button class="step-tab">④ 特定对调 2 块 (✗) + 新定义</button>
+                <button class="step-tab active">① ViT 切块 → 全局自注意力</button>
+                <button class="step-tab">② 随机打乱 A (16 块 ✓)</button>
+                <button class="step-tab">③ 随机打乱 B (16 块 ✓)</button>
+                <button class="step-tab">④ 特定对调 2 块 (✗)</button>
               </div>
               <div class="anim-actions">
                 <button class="ctrl-btn" id="p1BgReplayBtn">↻ 重播</button>
@@ -112,7 +112,7 @@
               </div>
             </div>
 
-            <!-- Stage A (Step 0): Pure Visual ViT Patch -> Token -> Self-Attention -> Class Diagram -->
+            <!-- Stage A (Step 0): Pure Visual ViT Patch -> Token -> Global Self-Attention -> Class Diagram -->
             <div class="p1-vit-visual" id="p1StageVit">
               <div class="p1-vit-card">
                 <div class="p1-vc-tag">1. 图像切分网格</div>
@@ -123,17 +123,88 @@
               <div class="p1-big-arr">→</div>
 
               <div class="p1-vit-card center">
-                <div class="p1-vc-tag">2. Patch = Token + 槽位位置编码 $\text{Pos}_i$</div>
-                <div class="token-strip-wrap lit" style="width:100%;">
-                  <div class="token-row" id="vitTokenRow"></div>
-                </div>
-                <div class="p1-down-tag">↓ 全局配对交互 ↓</div>
-                <div class="vit-encoder-box lit" style="width:100%;">
-                  <div class="vit-encoder-title">Vision Transformer (DeiT-T/16)</div>
-                  <div class="attn-layers">
-                    <span class="attn-pill">Patch Embed</span>
-                    <span class="attn-pill">12× Self-Attention</span>
-                    <span class="attn-pill">[CLS] Head</span>
+                <div class="p1-vc-tag">2. Token 位置编码与全局自注意力</div>
+                <div class="p1-single-attn-panel" id="vitAttnStage">
+                  <div class="p1-sub-step-bar">
+                    <span class="p1-sub-step-lbl">Patch 线性嵌入 + 槽位位置编码 $\text{Pos}_i$</span>
+                    <span class="p1-sub-step-meta">$1 + 196$ Tokens</span>
+                  </div>
+
+                  <!-- Single Token Row + Directly Attached Global Self-Attention SVG (0px gap) -->
+                  <div class="p1-token-attn-group">
+                    <div class="token-row aligned-7 single-main-row" id="vitTokenRow"></div>
+
+                    <svg class="p1-attn-svg-single" id="vitAttnSvg" viewBox="0 0 448 206" aria-label="单排 Token 全局自注意力与 CLS 汇聚示意图">
+                      <!-- Direct connector stems attached flush to the bottom edge of each Token card -->
+                      <g stroke-width="2.2" stroke-linecap="round">
+                        <line x1="31" y1="0" x2="31" y2="12" stroke="#f59e0b" />
+                        <line x1="101" y1="0" x2="101" y2="12" stroke="#60a5fa" />
+                        <line x1="171" y1="0" x2="171" y2="12" stroke="#60a5fa" />
+                        <line x1="241" y1="0" x2="241" y2="12" stroke="#60a5fa" />
+                        <line x1="311" y1="0" x2="311" y2="12" stroke="#60a5fa" />
+                        <line x1="417" y1="0" x2="417" y2="12" stroke="#60a5fa" />
+                      </g>
+
+                      <!-- Background all-pairs under-token U-arcs (populated by slides.js) -->
+                      <g id="vitAttnAllMesh"></g>
+
+                      <!-- Highlighted Patch-to-Patch Global Self-Attention U-Arcs (Blue) -->
+                      <g class="p1-attn-beams-patch" fill="none" stroke-linecap="round">
+                        <!-- Long-range global self-attention Pos 1 <-> Pos 196 -->
+                        <path d="M 101 13 C 120 82, 398 82, 417 13" stroke="#3b82f6" stroke-width="1.9" stroke-dasharray="5 3" stroke-opacity="0.65" />
+                        <!-- Medium cross-patch arcs -->
+                        <path d="M 101 13 C 110 44, 162 44, 171 13" stroke="#3b82f6" stroke-width="1.9" stroke-opacity="0.58" />
+                        <path d="M 171 13 C 190 61, 292 61, 311 13" stroke="#3b82f6" stroke-width="2.2" stroke-opacity="0.68" />
+                        <!-- Strong mutual self-attention Pos 2 <-> Pos 3 -->
+                        <path d="M 171 13 C 180 48, 232 48, 241 13" stroke="#2563eb" stroke-width="3.3" stroke-opacity="0.88" />
+                      </g>
+
+                      <!-- Weighted [CLS] Global Feature Aggregation Beams (Amber, thickness = attention weight) -->
+                      <g class="p1-attn-beams-cls" fill="none" stroke-linecap="round">
+                        <path d="M 101 13 C 101 82, 58 114, 58 156" stroke="#fbbf24" stroke-width="1.45" stroke-opacity="0.52" />
+                        <path d="M 417 13 C 345 58, 130 106, 126 156" stroke="#fbbf24" stroke-width="1.5" stroke-opacity="0.52" />
+                        <path d="M 311 13 C 282 72, 112 112, 110 156" stroke="#f59e0b" stroke-width="2.2" stroke-opacity="0.70" />
+                        <path d="M 31 13 C 31 76, 36 116, 38 156" stroke="#f59e0b" stroke-width="2.6" stroke-opacity="0.84" />
+                        <path d="M 171 13 C 168 84, 76 114, 76 156" stroke="#ea580c" stroke-width="3.5" stroke-opacity="0.90" />
+                        <path d="M 241 13 C 228 82, 94 114, 94 156" stroke="#d97706" stroke-width="4.3" stroke-opacity="0.95" />
+                      </g>
+
+                      <!-- Anchor dots right below each of the 6 Token cards -->
+                      <g>
+                        <circle cx="31" cy="13" r="4.8" fill="#fef3c7" stroke="#d97706" stroke-width="2.1" />
+                        <circle cx="101" cy="13" r="4.5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                        <circle cx="171" cy="13" r="4.5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                        <circle cx="241" cy="13" r="4.5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                        <circle cx="311" cy="13" r="4.5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                        <circle cx="417" cy="13" r="4.5" fill="#dbeafe" stroke="#2563eb" stroke-width="2" />
+                      </g>
+
+                      <!-- Clean Global Self-Attention Module Badge in the open curve-free pocket -->
+                      <g>
+                        <rect x="242" y="90" width="200" height="50" rx="10" fill="#f8fbff" stroke="#93c5fd" stroke-width="1.5" />
+                        <text x="256" y="110" font-size="12.5" font-weight="800" fill="#1e3a8a">全局自注意力</text>
+                        <rect x="352" y="96.5" width="76" height="18.5" rx="5.5" fill="#dbeafe" />
+                        <text x="390" y="109.5" text-anchor="middle" font-size="10.5" font-weight="800" fill="#1d4ed8">共 12 层</text>
+                        <text x="342" y="131" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="11" font-weight="700" fill="#334155">Softmax(QKᵀ / √d) · V</text>
+                      </g>
+
+                      <!-- Aggregated [CLS] Global Feature Node + Horizontal Readout Arrow to Classifier -->
+                      <g>
+                        <rect x="12" y="156" width="138" height="28" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2" />
+                        <text x="81" y="174" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">汇聚全局特征 [CLS]</text>
+
+                        <path d="M 150 170 L 440 170" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linecap="round" />
+                        <path d="M 433 165 L 443 170 L 433 175" fill="none" stroke="#d97706" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+
+                        <rect x="226" y="159.5" width="150" height="21" rx="10.5" fill="#fffbeb" stroke="#fcd34d" stroke-width="1.4" />
+                        <text x="301" y="173.5" text-anchor="middle" font-size="10.8" font-weight="800" fill="#92400e">仅取 [CLS] 送入分类头</text>
+                      </g>
+                    </svg>
+                  </div>
+
+                  <div class="p1-attn-legend">
+                    <span class="p1-al-item"><i class="p1-al-swatch blue"></i>Token 两两全局自注意力</span>
+                    <span class="p1-al-item"><i class="p1-al-swatch amber"></i>[CLS] 按权重汇聚全图特征（线粗 = 权重高）</span>
                   </div>
                 </div>
               </div>
@@ -141,7 +212,7 @@
               <div class="p1-big-arr">→</div>
 
               <div class="p1-vit-card">
-                <div class="p1-vc-tag">3. Top-3 分类概率</div>
+                <div class="p1-vc-tag">3. [CLS] 分类头 · Top-3 概率</div>
                 <div class="cls-output-box lit" style="width:100%;" id="vitOutputBox">
                   <div class="prob-item top">
                     <div class="prob-head">
@@ -182,7 +253,7 @@
                 <!-- Col 2: Live Animated Canvas + Real-time Output -->
                 <div class="p1-live-bench">
                   <div class="p1-canvas-col">
-                    <span class="swap-mode-badge cyan" id="swapModeBadge">随机打乱 A · 8 块</span>
+                    <span class="swap-mode-badge cyan" id="swapModeBadge">随机打乱 A · 16 块</span>
                     <canvas id="swapCanvas" width="448" height="448"></canvas>
                   </div>
                   <div class="p1-live-meter">
@@ -246,30 +317,6 @@
                   </div>
                 </div>
               </div>
-
-              <!-- Bottom 4 Keyword Definition Badges (Replaces entire old Slide 4!) -->
-              <div class="p1-def-strip" id="p1DefStrip">
-                <div class="p1-def-pill">
-                  <span class="p1-dp-tag">约束 1</span>
-                  <div class="p1-dp-main">0 像素修改</div>
-                  <div class="p1-dp-sub">纯双射位置重排</div>
-                </div>
-                <div class="p1-def-pill">
-                  <span class="p1-dp-tag">约束 2</span>
-                  <div class="p1-dp-main">错位上限 $k \le K$</div>
-                  <div class="p1-dp-sub">主实验 $K = 16 / 196$</div>
-                </div>
-                <div class="p1-def-pill">
-                  <span class="p1-dp-tag">约束 3</span>
-                  <div class="p1-dp-main">推理预算 $\le Q$</div>
-                  <div class="p1-dp-sub">$Q = 2,000$ 次前向/图</div>
-                </div>
-                <div class="p1-def-pill metric">
-                  <span class="p1-dp-tag">鲁棒性指标</span>
-                  <div class="p1-dp-main">$\text{ASR}\uparrow$ · 最少块数 $k^*\downarrow$</div>
-                  <div class="p1-dp-sub">攻破比例越高 / $k^*$ 越小越脆弱</div>
-                </div>
-              </div>
             </div>
           </div>
         </section>
@@ -301,18 +348,24 @@
                   </div>
                 </div>
 
-                <div class="p1-c-pills">
-                  <div class="p1-cp-row">
-                    <span class="p1-cp-eq">$x_{ij} \in \{0, 1\}$</span>
-                    <span class="p1-cp-tag">0-1 二元指派</span>
+                <div class="p1-constraints-box">
+                  <div class="p1-cb-head">
+                    <span class="p1-cb-badge">约束条件</span>
+                    <span class="p1-cb-sub">合法置换矩阵可行域（0 像素修改）</span>
                   </div>
-                  <div class="p1-cp-row">
-                    <span class="p1-cp-eq">$\sum_{j=1}^N x_{ij} = 1,\;\; \sum_{i=1}^N x_{ij} = 1$</span>
-                    <span class="p1-cp-tag">一坑一块 · 双射守恒</span>
-                  </div>
-                  <div class="p1-cp-row">
-                    <span class="p1-cp-eq">$k(X) = N - \sum_{i=1}^N x_{ii}$</span>
-                    <span class="p1-cp-tag">错位块数计数</span>
+                  <div class="p1-c-pills">
+                    <div class="p1-cp-row">
+                      <span class="p1-cp-eq">$x_{ij} \in \{0, 1\}$</span>
+                      <span class="p1-cp-tag">0-1 二元指派</span>
+                    </div>
+                    <div class="p1-cp-row">
+                      <span class="p1-cp-eq">$\sum_{j=1}^N x_{ij} = 1,\;\; \sum_{i=1}^N x_{ij} = 1$</span>
+                      <span class="p1-cp-tag">双射守恒</span>
+                    </div>
+                    <div class="p1-cp-row">
+                      <span class="p1-cp-eq">$k(X) = N - \sum_{i=1}^N x_{ii}$</span>
+                      <span class="p1-cp-tag">错位块数计数</span>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -375,7 +428,6 @@
               <div class="p1-scale-card">
                 <div class="p1-sc-head">
                   <span>有界错排空间 ($N = 196$)</span>
-                  <span class="p1-sc-eq">$|\mathcal{B}_K| = \sum_{k=0}^K \binom{N}{k} D_k$</span>
                 </div>
                 <div class="p1-bars-stack">
                   <div class="p1-sbar-row">
@@ -528,13 +580,13 @@
           <div class="slide-body">
             <div class="anim-toolbar">
               <div class="step-tabs" id="saOpTabs">
-                <button class="step-tab active">新增互换</button>
+                <button class="step-tab">新增互换</button>
                 <button class="step-tab">更换搭档</button>
                 <button class="step-tab">局部还原</button>
               </div>
               <div class="anim-actions">
                 <button class="ctrl-btn" id="saOpReplayBtn">↻ 重播色块动作</button>
-                <button class="ctrl-btn primary" id="saOpNextBtn">下一个动作 ▶</button>
+                <button class="ctrl-btn primary" id="saOpNextBtn">播放动作 ▶</button>
               </div>
             </div>
 
@@ -553,7 +605,7 @@
               <!-- Right: 3 Independent Neighborhood Moves (Before -> Animated After) -->
               <div class="sa-ops-cards" id="saOpsCards">
                 <!-- Operator 1: Add-Swap -->
-                <div class="sa-op-card active" id="saOpCard0" data-op="0">
+                <div class="sa-op-card" id="saOpCard0" data-op="0">
                   <div class="sa-op-top">
                     <div>
                       <div class="sa-op-name">Add-Swap</div>
@@ -751,32 +803,22 @@
             <span class="section-pill part2-pill">路线一 · 模拟退火 (SA)</span>
             <span class="page-num">07 / 10</span>
           </div>
-          <h2 class="slide-title">定向搜索把准确率降到了多少？</h2>
+          <h2 class="slide-title">定向搜索能达到多高的攻击成功率？</h2>
 
           <div class="slide-body">
             <div class="sa-res-cols">
-              <!-- Left: K-Sweep Plot + 3 Highlighted Readings -->
+              <!-- Left: K-Sweep ASR Plot -->
               <div class="sa-chart-card">
-                <div class="panel-label" style="margin-bottom:6px;">
-                  <span>不同错位上限 $K$ 下的分类准确率</span>
+                <div class="panel-label" style="margin-bottom:4px;">
+                  <span>不同错位上限 $K$ 下的攻击成功率 (ASR)</span>
                   <span>每图 2,000 次查询</span>
                 </div>
                 <div class="sa-plot-wrap">
-                  <img src="assets/sa_k_sweep.png" alt="SA K-Sweep Accuracy Curve" />
-                </div>
-                <div class="sa-readings-row">
-                  <div class="sa-read-pill">
-                    <div class="sa-r-k">$K = 16$</div>
-                    <div class="sa-r-val">SA <strong style="color:#dc2626;">38%</strong></div>
-                  </div>
-                  <div class="sa-read-pill danger">
-                    <div class="sa-r-k">$K = 32$</div>
-                    <div class="sa-r-val">随机 <strong>88%</strong>，SA <strong style="color:#dc2626;">16%</strong></div>
-                  </div>
+                  <img src="assets/sa_k_sweep.png" alt="SA K-Sweep Attack Success Rate Curve" />
                 </div>
               </div>
 
-              <!-- Right: Annealing Ablation Card + Handoff to Member 3 -->
+              <!-- Right: Annealing Ablation Card + Red Serial Bottleneck Box -->
               <div class="sa-ablation-col">
                 <div class="sa-abl-card">
                   <div class="sa-abl-header">
@@ -798,24 +840,22 @@
                         <div class="k-num">12 <span>块</span></div>
                       </div>
                     </div>
-                    <div class="sa-pval-banner">
-                      配对 Wilcoxon <strong>$p = 0.006$</strong>
-                    </div>
-                  </div>
-
-                  <!-- Problem A ablation summary -->
-                  <div class="sa-abl-suba">
-                    <div class="sa-suba-head">
-                      <span>Problem A 平均最大分差</span>
-                      <span class="sa-p-chip">$p = 0.019$</span>
-                    </div>
-                    <div class="sa-abl-margin">SA <strong>1.443</strong>，爬山 <strong>1.290</strong></div>
                   </div>
                 </div>
 
-                <!-- Smooth Handoff to Member 3 -->
-                <div class="sa-next-handoff">
-                  <div class="sa-nh-text">SA 串行查询约 <strong>16.85 秒/图</strong>。下一部分看 GPU 批处理。</div>
+                <!-- Red Serial Bottleneck Card (Leads directly into Part 3 GPU Batching) -->
+                <div class="sa-serial-bottleneck">
+                  <div class="sa-sb-head">
+                    <span class="sa-sb-badge">效率瓶颈</span>
+                    <span>单链串行查询，无法 GPU 批处理</span>
+                  </div>
+                  <div class="sa-sb-metric">
+                    <span class="sa-sb-time">16.85 <span>秒 / 图</span></span>
+                    <span class="sa-sb-q">2,000 次逐一串行推理</span>
+                  </div>
+                  <div class="sa-sb-handoff">
+                    每步依赖上一步接受结果 → <strong>下一部分：如何打包并行加速？</strong>
+                  </div>
                 </div>
               </div>
             </div>

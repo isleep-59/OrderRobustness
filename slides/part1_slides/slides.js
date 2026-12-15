@@ -38,50 +38,71 @@
     }
 
     const strip = document.getElementById("vitTokenRow");
-    if (!strip) return;
-    strip.innerHTML = "";
-    const cls = document.createElement("div");
-    cls.className = "token-chip cls-chip";
-    cls.innerHTML = `<span style="font-size:11px;font-weight:800;color:#b45309;">[CLS]</span><span class="token-pos" style="background:#fde68a;color:#92400e;">Pos 0</span>`;
-    strip.appendChild(cls);
+    if (strip) {
+      strip.innerHTML = "";
+      const cls = document.createElement("div");
+      cls.className = "token-chip cls-chip";
+      cls.innerHTML = `<span style="font-size:11.5px;font-weight:800;color:#b45309;">[CLS]</span><span class="token-pos" style="background:#fde68a;color:#92400e;">Pos 0</span>`;
+      strip.appendChild(cls);
 
-    const sampleCoords = [
-      { label: "P₁", pos: "+Pos 1", r: 0, c: 0 },
-      { label: "P₂", pos: "+Pos 2", r: 0, c: 1 },
-      { label: "P₃", pos: "+Pos 3", r: 0, c: 2 },
-      { label: "P₄", pos: "+Pos 4", r: 0, c: 3 },
-    ];
-    sampleCoords.forEach((item) => {
-      const chip = document.createElement("div");
-      chip.className = "token-chip";
-      const bgX = item.c * 56 + 10;
-      const bgY = item.r * 56 + 10;
-      chip.innerHTML = `
-        <div class="token-thumb" style="background-position:-${bgX}px -${bgY}px"></div>
-        <span class="token-pos">${item.pos}</span>
+      const sampleCoords = [
+        { label: "P₁", pos: "+Pos 1", r: 0, c: 0 },
+        { label: "P₂", pos: "+Pos 2", r: 0, c: 1 },
+        { label: "P₃", pos: "+Pos 3", r: 0, c: 2 },
+        { label: "P₄", pos: "+Pos 4", r: 0, c: 3 },
+      ];
+      sampleCoords.forEach((item) => {
+        const chip = document.createElement("div");
+        chip.className = "token-chip";
+        const bgX = item.c * 56 + 10;
+        const bgY = item.r * 56 + 10;
+        chip.innerHTML = `
+          <div class="token-thumb" style="background-position:-${bgX}px -${bgY}px"></div>
+          <span class="token-pos">${item.pos}</span>
+        `;
+        strip.appendChild(chip);
+      });
+
+      const dots = document.createElement("span");
+      dots.className = "token-dots";
+      dots.textContent = "···";
+      strip.appendChild(dots);
+
+      const lastChip = document.createElement("div");
+      lastChip.className = "token-chip";
+      lastChip.innerHTML = `
+        <div class="token-thumb" style="background-position:-174px -174px"></div>
+        <span class="token-pos">+Pos 196</span>
       `;
-      strip.appendChild(chip);
-    });
+      strip.appendChild(lastChip);
+    }
 
-    const dots = document.createElement("span");
-    dots.className = "token-dots";
-    dots.textContent = "···";
-    strip.appendChild(dots);
-
-    const lastChip = document.createElement("div");
-    lastChip.className = "token-chip";
-    lastChip.innerHTML = `
-      <div class="token-thumb" style="background-position:-174px -174px"></div>
-      <span class="token-pos">+Pos 196</span>
-    `;
-    strip.appendChild(lastChip);
+    const mesh = document.getElementById("vitAttnAllMesh");
+    if (mesh) {
+      // Single-row under-token all-pairs U-arcs
+      const xs = [31, 101, 171, 241, 311, 417];
+      const paths = [];
+      for (let i = 0; i < xs.length; i++) {
+        for (let j = i + 1; j < xs.length; j++) {
+          const x1 = xs[i];
+          const x2 = xs[j];
+          const span = x2 - x1;
+          const depth = Math.min(78, 21 + span * 0.16);
+          const inset = Math.min(24, span * 0.12);
+          paths.push(
+            `<path d="M ${x1} 13 C ${x1 + inset} ${depth.toFixed(1)}, ${x2 - inset} ${depth.toFixed(1)}, ${x2} 13" fill="none" stroke="#cbd5e1" stroke-width="1.1" stroke-opacity="0.58" />`
+          );
+        }
+      }
+      mesh.innerHTML = paths.join("");
+    }
   }
 
   const SWAP_CASES = [
     {
-      badge: "随机打乱 A · 移动 8 块",
+      badge: "随机打乱 A · 移动 16 块",
       badgeClass: "cyan",
-      cycles: [[44, 111, 130], [118, 150, 178], [162, 172]],
+      cycles: [[46, 100], [136, 166], [79, 118], [120, 176], [17, 43], [22, 26], [116, 156], [76, 144]],
       color: "#0284c7",
       danger: false,
       status: "✓ 与原图保持一致",
@@ -92,9 +113,9 @@
       ],
     },
     {
-      badge: "随机打乱 B · 移动 8 块",
+      badge: "随机打乱 B · 移动 16 块",
       badgeClass: "cyan",
-      cycles: [[97, 155, 110], [105, 191, 136, 153, 121]],
+      cycles: [[107, 151], [15, 46], [51, 104], [117, 129], [127, 169], [48, 102], [91, 159], [134, 164]],
       color: "#0284c7",
       danger: false,
       status: "✓ 与原图保持一致",
@@ -383,7 +404,7 @@
     },
   ];
 
-  let saOpStep = 0;
+  let saOpStep = -1;
   let saKTimer = null;
   let saBumpTimer = null;
 
@@ -478,7 +499,7 @@
   }
 
   function applySaOpStep(step, { instant = false } = {}) {
-    saOpStep = Math.max(0, Math.min(SA_OP_CONFIGS.length - 1, step));
+    saOpStep = Math.max(-1, Math.min(SA_OP_CONFIGS.length - 1, step));
     if (saKTimer) {
       clearTimeout(saKTimer);
       saKTimer = null;
@@ -497,23 +518,37 @@
 
     const nextBtn = document.getElementById("saOpNextBtn");
     if (nextBtn) {
-      nextBtn.textContent = saOpStep < SA_OP_CONFIGS.length - 1 ? "下一个动作 ▶" : "进入下一页 →";
+      if (saOpStep < 0) {
+        nextBtn.textContent = "播放动作 ▶";
+      } else if (saOpStep < SA_OP_CONFIGS.length - 1) {
+        nextBtn.textContent = "下一个动作 ▶";
+      } else {
+        nextBtn.textContent = "进入下一页 →";
+      }
     }
 
-    // Settle non-active cards cleanly in their After state
+    // Cards already played (idx < saOpStep) stay in After state; unplayed cards (idx > saOpStep) wait at Before state
     SA_OP_CONFIGS.forEach((cfg, idx) => {
       const afterBoard = document.getElementById(`saAfter${idx}`);
       const pill = document.getElementById(`saKPill${idx}`);
-      if (idx !== saOpStep || instant) {
+      if (idx < saOpStep || (idx === saOpStep && instant)) {
         positionBoardTiles(afterBoard, cfg.after, cfg.reverted, true);
+        afterBoard?.classList.add("played");
         if (pill) {
           pill.className = `sa-k-pill ${cfg.kClass}`;
           pill.textContent = cfg.kAfterText;
         }
+      } else if (idx > saOpStep) {
+        positionBoardTiles(afterBoard, cfg.before, null, true);
+        afterBoard?.classList.remove("played");
+        if (pill) {
+          pill.className = "sa-k-pill pending";
+          pill.textContent = cfg.kBeforeText;
+        }
       }
     });
 
-    if (instant) return;
+    if (saOpStep < 0 || instant) return;
 
     // Two-stage animation on active card: 1) move colored tiles -> 2) update k pill!
     const cfg = SA_OP_CONFIGS[saOpStep];
@@ -521,6 +556,7 @@
     const activePill = document.getElementById(`saKPill${saOpStep}`);
     if (!activeBoard || !activePill) return;
 
+    activeBoard.classList.add("played");
     positionBoardTiles(activeBoard, cfg.before, null, true);
     activePill.className = "sa-k-pill pending";
     activePill.textContent = cfg.kBeforeText;
@@ -590,7 +626,7 @@
     if (currentSlide === 1) {
       applyP1BgStep(fromBackward ? 3 : 0, { instant: fromBackward });
     } else if (currentSlide === 4) {
-      applySaOpStep(fromBackward ? SA_OP_CONFIGS.length - 1 : 0, { instant: fromBackward });
+      applySaOpStep(fromBackward ? SA_OP_CONFIGS.length - 1 : -1, { instant: true });
     } else if (currentSlide === 7) {
       applyP3CrossStep(fromBackward ? 3 : 0, { instant: fromBackward });
     }
@@ -612,7 +648,7 @@
   function stepBackward() {
     if (currentSlide === 1 && p1BgStep > 0) {
       applyP1BgStep(p1BgStep - 1, { instant: true });
-    } else if (currentSlide === 4 && saOpStep > 0) {
+    } else if (currentSlide === 4 && saOpStep > -1) {
       applySaOpStep(saOpStep - 1, { instant: true });
     } else if (currentSlide === 7 && p3CrossStep > 0) {
       applyP3CrossStep(p3CrossStep - 1, { instant: true });
@@ -640,7 +676,7 @@
     initVitGrid();
     applyP1BgStep(0, { instant: true });
     initSaSlide8();
-    applySaOpStep(0, { instant: true });
+    applySaOpStep(-1, { instant: true });
     applyP3CrossStep(0, { instant: true });
 
     const dotsWrap = document.getElementById("navDots");
@@ -676,7 +712,7 @@
     document.querySelectorAll(".sa-op-card").forEach((card, idx) => {
       card.addEventListener("click", () => applySaOpStep(idx));
     });
-    document.getElementById("saOpReplayBtn")?.addEventListener("click", () => applySaOpStep(saOpStep));
+    document.getElementById("saOpReplayBtn")?.addEventListener("click", () => applySaOpStep(saOpStep < 0 ? 0 : saOpStep));
     document.getElementById("saOpNextBtn")?.addEventListener("click", () => {
       if (saOpStep < SA_OP_CONFIGS.length - 1) applySaOpStep(saOpStep + 1);
       else goToSlide(5);
