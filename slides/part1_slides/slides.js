@@ -2,17 +2,116 @@
   const TOTAL_SLIDES = 10;
   let currentSlide = 0;
 
-  // Responsive 16:9 scaling without scrollbars
+  // Responsive 16:9 scaling without scrollbars (+ edge-to-edge true fullscreen mode)
+  let fsIdleTimer = null;
+  let hoveringDock = false;
+  let pseudoFullscreen = false;
+
+  function isFullscreenMode() {
+    if (pseudoFullscreen) return true;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+    if (window.screen && window.screen.width > 0 && window.screen.height > 0) {
+      return (
+        Math.abs(window.innerWidth - window.screen.width) <= 6 &&
+        Math.abs(window.innerHeight - window.screen.height) <= 6
+      );
+    }
+    return false;
+  }
+
+  function scheduleFsDockHide(delayMs = 1600) {
+    if (fsIdleTimer) {
+      clearTimeout(fsIdleTimer);
+      fsIdleTimer = null;
+    }
+    if (!isFullscreenMode() || hoveringDock) {
+      document.body.classList.remove("fs-idle");
+      return;
+    }
+    fsIdleTimer = setTimeout(() => {
+      if (isFullscreenMode() && !hoveringDock) {
+        document.body.classList.add("fs-idle");
+      }
+    }, delayMs);
+  }
+
+  function wakeFsDock() {
+    if (!isFullscreenMode()) return;
+    document.body.classList.remove("fs-idle");
+    scheduleFsDockHide(1800);
+  }
+
+  function updateFullscreenUI() {
+    const fs = isFullscreenMode();
+    document.body.classList.toggle("is-fullscreen", fs);
+    const btn = document.getElementById("fullscreenBtn");
+    if (btn) {
+      btn.textContent = fs ? "✕ 退出" : "⛶ 全屏";
+      btn.title = fs ? "退出全屏 (Esc / F)" : "全屏放映 (快捷键 F)";
+    }
+    if (fs) {
+      scheduleFsDockHide(1200);
+    } else {
+      if (fsIdleTimer) {
+        clearTimeout(fsIdleTimer);
+        fsIdleTimer = null;
+      }
+      document.body.classList.remove("fs-idle");
+    }
+  }
+
+  function toggleFullscreen() {
+    const docEl = document.documentElement;
+    if (document.fullscreenElement || document.webkitFullscreenElement) {
+      pseudoFullscreen = false;
+      if (document.exitFullscreen) document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      return;
+    }
+    if (pseudoFullscreen) {
+      pseudoFullscreen = false;
+      fitStage();
+      return;
+    }
+    const enableFallback = () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) {
+        pseudoFullscreen = true;
+        fitStage();
+      }
+    };
+    try {
+      const req = docEl.requestFullscreen
+        ? docEl.requestFullscreen()
+        : docEl.webkitRequestFullscreen
+        ? docEl.webkitRequestFullscreen()
+        : null;
+      if (req && typeof req.then === "function") {
+        req.catch(enableFallback);
+        setTimeout(() => {
+          if (!document.fullscreenElement && !document.webkitFullscreenElement) enableFallback();
+        }, 180);
+      } else {
+        setTimeout(enableFallback, 120);
+      }
+    } catch (_) {
+      enableFallback();
+    }
+  }
+
   function fitStage() {
     const holder = document.getElementById("stageHolder");
     if (!holder) return;
-    const availW = window.innerWidth - 28;
-    const availH = window.innerHeight - 66;
+    const fs = isFullscreenMode();
+    updateFullscreenUI();
+    const availW = fs ? window.innerWidth : window.innerWidth - 28;
+    const availH = fs ? window.innerHeight : window.innerHeight - 66;
     const scale = Math.max(0.25, Math.min(availW / 1280, availH / 720));
     holder.style.transform = `scale(${scale})`;
   }
 
   window.addEventListener("resize", fitStage);
+  document.addEventListener("fullscreenchange", fitStage);
+  document.addEventListener("webkitfullscreenchange", fitStage);
 
   // ---------------- SLIDE 2: Unified Visual Stage (ViT Mechanism -> 3 Swap Cases + Definition) ----------------
   let p1BgStep = 0;
@@ -691,9 +790,24 @@
       }
     }
 
-    // Bottom dock buttons jump directly between whole pages
+    // Bottom dock buttons jump directly between whole pages + fullscreen toggle
     document.getElementById("prevSlideBtn")?.addEventListener("click", () => goToSlide(currentSlide - 1));
     document.getElementById("nextSlideBtn")?.addEventListener("click", () => goToSlide(currentSlide + 1));
+    document.getElementById("fullscreenBtn")?.addEventListener("click", () => toggleFullscreen());
+
+    const navDock = document.getElementById("navDock");
+    if (navDock) {
+      navDock.addEventListener("mouseenter", () => {
+        hoveringDock = true;
+        document.body.classList.remove("fs-idle");
+      });
+      navDock.addEventListener("mouseleave", () => {
+        hoveringDock = false;
+        scheduleFsDockHide(1200);
+      });
+    }
+    document.addEventListener("mousemove", wakeFsDock, { passive: true });
+    document.addEventListener("touchstart", wakeFsDock, { passive: true });
 
     // Slide 2 unified visual stage manual controls
     document.querySelectorAll("#p1BgTabs .step-tab").forEach((btn, idx) => {
@@ -733,7 +847,13 @@
 
     // Keyboard steps through page animations first, just like PowerPoint!
     document.addEventListener("keydown", (e) => {
-      if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
+      if (e.key === "Escape" && pseudoFullscreen) {
+        pseudoFullscreen = false;
+        fitStage();
+      } else if ((e.key === "f" || e.key === "F") && !e.ctrlKey && !e.metaKey && !e.altKey) {
+        e.preventDefault();
+        toggleFullscreen();
+      } else if (e.key === "ArrowRight" || e.key === "PageDown" || e.key === " ") {
         e.preventDefault();
         stepForward();
       } else if (e.key === "ArrowLeft" || e.key === "PageUp") {

@@ -56,6 +56,18 @@ html, body {
   transform-origin: center center;
 }
 
+body.is-fullscreen {
+  background: #0b1120;
+}
+
+body.is-fullscreen.fs-idle {
+  cursor: none;
+}
+
+body.is-fullscreen .deck-stage {
+  border-radius: 0;
+  box-shadow: none;
+}
 .deck-stage {
   width: 1280px;
   height: 720px;
@@ -162,6 +174,29 @@ html, body {
   color: #f8fafc;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
   z-index: 50;
+  transition: opacity 0.28s ease, transform 0.28s ease;
+}
+
+body.is-fullscreen.fs-idle .nav-dock {
+  opacity: 0;
+  transform: translateY(14px);
+  pointer-events: none;
+}
+
+.nav-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.22);
+  flex-shrink: 0;
+}
+
+.nav-btn.fs-btn {
+  background: rgba(37, 99, 235, 0.36);
+  border: 1px solid rgba(147, 197, 253, 0.35);
+}
+
+.nav-btn.fs-btn:hover {
+  background: rgba(37, 99, 235, 0.62);
 }
 
 .nav-btn {
