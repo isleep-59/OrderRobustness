@@ -1,0 +1,697 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=0.92in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,calc}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{enumitem}
+\usepackage{tcolorbox}
+\usepackage{hyperref}
+
+\definecolor{PrimaryBlue}{HTML}{1D4ED8}
+\definecolor{SoftBlue}{HTML}{EFF6FF}
+\definecolor{BorderBlue}{HTML}{93C5FD}
+\definecolor{AccentGreen}{HTML}{047857}
+\definecolor{SoftGreen}{HTML}{ECFDF5}
+\definecolor{AccentRed}{HTML}{B91C1C}
+\definecolor{SoftRed}{HTML}{FEF2F2}
+\definecolor{InkDark}{HTML}{0F172A}
+\definecolor{InkMuted}{HTML}{475569}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=PrimaryBlue,
+  citecolor=PrimaryBlue,
+  urlcolor=PrimaryBlue,
+  pdftitle={Worst-Case Spatial Robustness of Vision Transformers via Bounded Patch Permutation},
+  pdfauthor={Shijie Wang, Zixuan Bi, Xin Wang}
+}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+
+\tcbuselibrary{skins,breakable}
+\newtcolorbox{summarybox}[1]{
+  enhanced,
+  colback=SoftBlue,
+  colframe=PrimaryBlue!65!white,
+  boxrule=0.8pt,
+  arc=4pt,
+  left=10pt,right=10pt,top=7pt,bottom=7pt,
+  fonttitle=\bfseries\small\color{PrimaryBlue},
+  title={#1}
+}
+
+\setlength{\parskip}{4pt}
+\setlength{\parindent}{0pt}
+\setlist[itemize]{topsep=3pt,itemsep=2pt,leftmargin=1.4em}
+\setlist[enumerate]{topsep=3pt,itemsep=2pt,leftmargin=1.6em}
+
+\title{%
+  \vspace{-1.0em}
+  {\small\scshape\color{PrimaryBlue} CSE5025 Combinatorial Optimization --- Course Project Technical Report}\\[0.45em]
+  \textbf{\Large Worst-Case Spatial Robustness of Vision Transformers via Bounded Patch Permutation:}\\[0.2em]
+  {\large Nonlinear 0-1 Integer Programming, QAP Complexity, and Structure-Aware Metaheuristics}
+}
+
+\author{%
+  \begin{tabular}{ccc}
+    \textbf{Shijie Wang} & \textbf{Zixuan Bi} & \textbf{Xin Wang} \\
+    {\small Student ID: \texttt{12432702}} & {\small Student ID: \texttt{12647001}} & {\small Student ID: \texttt{12632610}}
+  \end{tabular}\\[0.8em]
+  {\small\color{InkMuted} Presentation Order No.: \texttt{20} \quad|\quad Team Report (All Members Equal Credit)}
+}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+\vspace{-1.2em}
+
+\begin{abstract}
+\noindent
+Vision Transformers (ViTs) partition an input image into $N$ non-overlapping patches, attach slot-specific positional embeddings, and aggregate global interactions through self-attention. Prior work observed that ViTs maintain high accuracy under \emph{random} patch shuffling and concluded that they are largely insensitive to patch order. We formulate worst-case spatial robustness auditing as two bounded combinatorial optimization problems over the permutation group $S_N$ under \emph{zero pixel modification}: \textbf{Problem~A} maximizes the misclassification margin $\mathcal{L}(X)$ subject to moving at most $K$ patches ($k(X) \le K$), while \textbf{Problem~B} minimizes the displaced patch count $k^*$ required to flip a correctly classified image ($\mathcal{L}(X) > 0$), both under a fixed query budget $Q = 2{,}000$ neural forward evaluations. Modeling the problem as a nonlinear $0\text{-}1$ permutation-matrix integer program, we prove \textbf{strong NP-hardness} by polynomial-time reduction from the Koopmans--Beckmann Quadratic Assignment Problem (QAP) and establish that no polynomial-time constant-factor approximation exists unless $\mathrm{P}=\mathrm{NP}$. Because exact solvers (MILP/DP) fail under 12-layer non-convex global attention and white-box continuous gradient relaxation suffers from pixel-ghosting rounding collapse, we design two feasibility-preserving discrete metaheuristics operating on 1D permutation arrays and disjoint cycle decompositions: \textbf{Bounded Simulated Annealing (SA)} and a GPU-batched \textbf{Sparse Memetic Genetic Algorithm (Sparse Memetic GA)}. Across 100 ImageNet-1K validation images on \texttt{DeiT-T/16} ($N=196, K=16, Q=2{,}000$), random shuffling fools only $5.8\%$ of images whereas SA and Sparse Memetic GA reach $68.0\%$ and $67.0\%$ attack success rates (ASR), with $21.0\%$ of images flipped by swapping just \emph{two} patches ($k^*=2$, provably optimal). Sparse Cycle Crossover cuts median $k^*$ from $96$ (classic PMX+Repair) to $11$, while GPU batching yields an $11.5\times$ wall-clock speedup over SA ($1.46\,\text{s}$ vs.\ $16.85\,\text{s}$ per image) and overtakes SA on finer $28\times 28$ grids ($N=784$: $74.0\%$ vs.\ $68.0\%$ ASR in $1.22\,\text{s}$). Exact brute-force enumeration over all $\binom{196}{2}=19{,}110$ swaps at $K=2$ across 50 images further confirms that using only $10.5\%$ of the feasible space, SA and Sparse Memetic GA hit the exact global optimum on $48.0\%$ and $46.0\%$ of images (median empirical approximation ratio $\hat{\rho}=0.980$ and $0.979$; mean optimality gap $9.3\%$ and $11.9\%$), whereas classic PMX+Repair achieves $0.0\%$ exact hits and a $40.0\%$ gap.
+\end{abstract}
+
+% ============================================================================
+\section{Problem Background and Real-World Motivation}
+\label{sec:background}
+
+Modern visual recognition systems are increasingly built upon the Vision Transformer (ViT) architecture~\cite{dosovitskiy2021vit,touvron2021deit}. Given an RGB image $I \in \mathbb{R}^{3 \times H \times W}$, a standard ViT such as \texttt{DeiT-Tiny/16} ($H=W=224$, patch size $P=16$) slices the image into a $G \times G$ grid ($G = H/P = 14$) of $N = G^2 = 196$ non-overlapping patches $\{p_0, p_1, \dots, p_{N-1}\}$. Each patch $p_j$ is linearly projected into a $d$-dimensional token ($d=192$), summed with a learnable positional embedding $e_i$ corresponding to its grid slot $i$, prepended with a classification token \texttt{[CLS]}, and passed through $L = 12$ layers of multi-head global self-attention and feed-forward blocks before linear classification from the final \texttt{[CLS]} representation.
+
+In safety-critical vision deployments (autonomous driving, medical imaging, industrial inspection), evaluating robustness goes beyond imperceptible additive pixel noise ($\ell_p$ perturbations). Because ViTs process images natively as ordered patch tokens, a fundamental question is \textbf{spatial (order) robustness}: how sensitive is a model's decision to permuting patch positions without altering a single pixel value?
+
+\paragraph{The Random-Shuffling Illusion.}
+In an influential NeurIPS 2021 study, Naseer et al.~\cite{naseer2021intriguing} evaluated ViT patch-order sensitivity by \emph{randomly} permuting image patches and observed remarkably high accuracy retention, leading to the widespread impression that ViTs are naturally robust to spatial reordering. However, \emph{average-case} random sampling is a poor proxy for \emph{worst-case} reliability. On our ImageNet-1K benchmark with \texttt{DeiT-T/16} ($N=196$, displacing up to $K=16$ patches), uniform random shuffling retains \textbf{94.2\% classification accuracy} (only $5.8\%$ attack success rate). Yet when we actively search for the worst-case $K=16$ permutation under zero pixel modification, accuracy plunges to \textbf{38.0\%} ($62.0\%$ ASR on the 50-image $K$-sweep; $68.0\%$ ASR on the 100-image main benchmark)---a drop exceeding $56$ percentage points. Even more strikingly, \textbf{21.0\% of cleanly classified images can be flipped by swapping just a single pair of patches ($k^*=2$, leaving $99\%$ of the image untouched)}, while replacing those exact same two slots with neutral gray masks still yields the correct prediction.
+
+\paragraph{Combinatorial Optimization Perspective.}
+Measuring a vision model's true worst-case spatial robustness therefore reduces directly to a \textbf{bounded discrete combinatorial optimization problem}: given a fixed pretrained white-box classifier $f$ and a realistic per-image inference budget $Q = 2{,}000$, search the permutation space for the highest-impact bounded patch rearrangement (Problem~A) or the smallest-support adversarial rearrangement (Problem~B). Unlike unconstrained feasibility search (which treats destroying 180 patches identically to swapping 2 patches), this formulation supplies a rigorous objective value, crisp optimality bounds, and meaningful solution-quality comparisons across combinatorial solvers.
+
+% ============================================================================
+\section{Mathematical Modeling}
+\label{sec:modeling}
+
+\subsection{0-1 Permutation Matrix Integer Program}
+Let $P_{\mathrm{orig}} = [p_0, p_1, \dots, p_{N-1}]^\top$ denote the column-stacked patch tensor of a cleanly classified image with ground-truth label $y \in \{0, \dots, C-1\}$ ($C=1{,}000$ for ImageNet-1K). Any patch rearrangement without pixel alteration is represented by an $N \times N$ binary permutation matrix $X \in \{0, 1\}^{N \times N}$ acting on $P_{\mathrm{orig}}$ via $P_X = X P_{\mathrm{orig}}$, where $x_{ij} = 1$ means that original patch $p_j$ is placed into destination slot $i$.
+
+To guarantee strict pixel conservation (no duplicated or dropped patches), $X$ must lie in the permutation polytope's integer vertices $\Pi_N$:
+\begin{align}
+  x_{ij} &\in \{0, 1\}, && \forall\, i, j \in \{0, \dots, N-1\}, \label{eq:binary}\\
+  \sum_{j=0}^{N-1} x_{ij} &= 1, \quad \sum_{i=0}^{N-1} x_{ij} = 1, && \forall\, i, j \in \{0, \dots, N-1\}. \label{eq:bistochastic}
+\end{align}
+Diagonal entries $x_{ii} = 1$ correspond to patches that remain in their original grid slots. Hence, the exact number of displaced patches---equivalently the Hamming distance $d_H(X, I)$ from the identity matrix $I$---is the linear trace functional:
+\begin{equation}
+  k(X) = N - \sum_{i=0}^{N-1} x_{ii} = \mathrm{tr}(I - X). \label{eq:hamming}
+\end{equation}
+Notice that by~\eqref{eq:bistochastic}, it is mathematically impossible to displace exactly one patch: moving $p_i$ out of slot $i$ forces some $p_j$ ($j \neq i$) to vacate slot $j$, so $k(X) \in \{0, 2, 3, \dots, N\}$. We denote the bounded feasible Hamming ball of radius $K$ as $\mathcal{B}_K = \{X \in \Pi_N : k(X) \le K\}$.
+
+\paragraph{Nonlinear Classification Margin Objective.}
+Let $f(X P_{\mathrm{orig}}) \in \mathbb{R}^C$ be the pre-softmax logit vector produced by the white-box ViT classifier. Following the standard Carlini--Wagner untargeted margin~\cite{carlini2017cw}, we define the continuous error margin:
+\begin{equation}
+  \mathcal{L}(X) \;=\; \max_{c \neq y} f(X P_{\mathrm{orig}})_c \;-\; f(X P_{\mathrm{orig}})_y. \label{eq:margin}
+\end{equation}
+When the original image is classified correctly, $\mathcal{L}(I) < 0$. Whenever $\mathcal{L}(X) > 0$, the top-1 prediction flips to an incorrect class ($\arg\max_c f(X P_{\mathrm{orig}})_c \neq y$). Using $\mathcal{L}(X)$ rather than a $0/1$ misclassification indicator supplies smooth scalar progress even before the decision boundary is crossed.
+
+\subsection{Dual Optimization Formulations (Problem~A and Problem~B)}
+Subject to a strict evaluation budget of at most $Q = 2{,}000$ forward calls to $f$ per image (counting every unique candidate evaluation, with the clean identity evaluation $\mathcal{L}(I)$ initialized once), we formulate two complementary nonlinear $0\text{-}1$ integer programs:
+
+\begin{itemize}
+  \item \textbf{Problem~A (Budget-Constrained Worst-Case Attack):} Fix a maximum displacement cap $K$ (main benchmark $K = 16$, i.e., $8.2\%$ of $N=196$ patches) and maximize the misclassification margin:
+  \begin{equation}
+    \max_{X \in \Pi_N} \; \mathcal{L}(X) \qquad \text{s.t.} \quad k(X) \le K. \label{eq:probA}
+  \end{equation}
+  Performance is evaluated by mean best error margin $\mathcal{L}(X)$ and Attack Success Rate ($\mathrm{ASR} = \Pr[\text{argmax error}]$).
+
+  \item \textbf{Problem~B (Minimum-Displacement Adversarial Flip):} Remove the fixed cap $K$ and minimize the number of displaced patches required to flip the prediction:
+  \begin{equation}
+    k^* \;=\; \min_{X \in \Pi_N} \; k(X) \qquad \text{s.t.} \quad \mathcal{L}(X) > 0. \label{eq:probB}
+  \end{equation}
+  Because $k(X) \neq 1$, any flipped clean image obeys the absolute lower bound $k^* \ge 2$. Solvers are compared by median $k^*$ (with interquartile range), cumulative success rate $\Pr[k^* \le k]$ at small radii ($k \in \{2, 6, 8\}$), and full-sample capped paired Wilcoxon tests (assigning $N+1$ to unfooled images so failures are never discarded).
+\end{itemize}
+
+\subsection{Three-Layer Solution Representation: \texorpdfstring{2D Grid $\to$ 1D Array $\to$ Disjoint Cycles}{2D Grid to 1D Array to Disjoint Cycles}}
+\label{sec:representation}
+A subtle practical question when implementing combinatorial solvers for 2D vision tasks is how a two-dimensional image rearrangement is encoded inside SA and GA without $O(N^2)$ matrix overhead. Our implementation maintains three mathematically isomorphic representations (illustrated in Figure~\ref{fig:rep}):
+
+\begin{enumerate}
+  \item \textbf{Matrix Layer ($X \in \Pi_N$, Modeling):} Used for formal $0\text{-}1$ IP specification and QAP reduction.
+  \item \textbf{1D Gather Array ($\pi \in S_N$, SA \& GA Encoding):} The $G \times G$ 2D grid coordinates $(r, c) \in \{0,\dots,G-1\}^2$ are mapped bijectively via row-major linear indexing $i = r \cdot G + c \in \{0, \dots, N-1\}$. Any solution is stored in $O(N)$ memory as a 1D integer array $\pi = [\pi(0), \pi(1), \dots, \pi(N-1)]$ under \emph{gather semantics}: destination slot $i$ receives original patch $\pi(i)$ (equivalently $x_{i, \pi(i)} = 1$). Every 2D patch swap between grid cells $(r_1, c_1)$ and $(r_2, c_2)$ reduces directly to swapping two 1D indices $i_1, i_2$, and a batch of $B$ candidate arrays $\Pi \in \mathbb{Z}^{B \times N}$ reconstructs $B$ permuted images (or token sequences) on GPU in one vectorized gather operation \texttt{patches[perm]}.
+  \item \textbf{Disjoint Cycle Representation ($\mathcal{C}(\pi)$, Sparse Crossover):} Every permutation $\pi \in S_N$ admits a unique decomposition into vertex-disjoint nontrivial cycles $\mathcal{C}(\pi) = \{C_1, \dots, C_m\}$ (each $|C_r| \ge 2$) plus fixed points ($\pi(i) = i$). Crucially, the Hamming displacement equals the exact sum of nontrivial cycle lengths:
+  \begin{equation}
+    k(\pi) = \sum_{i=0}^{N-1} \mathbb{I}[\pi(i) \neq i] = \sum_{r=1}^{m} |C_r|. \label{eq:cycle_sum}
+  \end{equation}
+  When $K \ll N$ (e.g., $K = 16, N = 196$), any feasible solution consists of $91.8\%$ fixed points plus at most $\lfloor K/2 \rfloor = 8$ tiny disjoint cycles (typically 2-swaps). This sparse algebraic structure directly drives our conflict-free crossover design in Section~\ref{sec:method}.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\small, >=Stealth]
+  % Layer 1: 2D Grid (4x4 toy example)
+  \node[font=\bfseries\footnotesize\color{PrimaryBlue}] at (1.12, 2.58) {(1) 2D Patch Grid ($4\times 4$)};
+  \foreach \r in {0,1,2,3} {
+    \foreach \c in {0,1,2,3} {
+      \pgfmathtruncatemacro{\idx}{\r*4+\c}
+      \def\cellfill{gray!8}
+      \def\celltxt{\idx}
+      \ifnum\idx=1 \def\cellfill{red!16}\def\celltxt{\textbf{6}}\fi
+      \ifnum\idx=6 \def\cellfill{red!16}\def\celltxt{\textbf{1}}\fi
+      \ifnum\idx=9 \def\cellfill{blue!14}\def\celltxt{\textbf{14}}\fi
+      \ifnum\idx=14 \def\cellfill{blue!14}\def\celltxt{\textbf{9}}\fi
+      \draw[fill=\cellfill, draw=gray!60, rounded corners=1pt] (\c*0.56, 1.68-\r*0.56) rectangle ++(0.52, 0.52);
+      \node[font=\scriptsize] at (\c*0.56+0.26, 1.68-\r*0.56+0.26) {\celltxt};
+    }
+  }
+  \node[font=\scriptsize\color{InkMuted}, align=center] at (1.12, -0.36) {Row-major index\\$i = r\cdot G + c$};
+
+  % Arrow 1 -> 2
+  \draw[->, thick, PrimaryBlue] (2.48, 1.12) -- node[above, font=\scriptsize, align=center]{flatten\\$O(N)$} (3.72, 1.12);
+
+  % Layer 2: 1D Gather Array
+  \node[font=\bfseries\footnotesize\color{PrimaryBlue}] at (7.45, 2.58) {(2) 1D Gather Array $\pi \in S_N$ (SA / GA State)};
+  \draw[fill=SoftBlue, draw=BorderBlue, rounded corners=4pt] (3.88, 0.34) rectangle (11.02, 1.96);
+  \node[font=\scriptsize\color{InkMuted}] at (7.45, 1.66) {Slot $i$: \texttt{0\;\;1\;\;2\;\;\dots\;\;6\;\;\dots\;\;9\;\;\dots\;\;14\;\;15}};
+  \node[font=\footnotesize] at (7.45, 1.14) {$\pi = [\;0,\;\textcolor{AccentRed}{\mathbf{6}},\;2,\;\dots,\;\textcolor{AccentRed}{\mathbf{1}},\;\dots,\;\textcolor{PrimaryBlue}{\mathbf{14}},\;\dots,\;\textcolor{PrimaryBlue}{\mathbf{9}},\;15\;]$};
+  \node[font=\scriptsize\color{InkMuted}] at (7.45, 0.64) {Gather: slot $i$ gets patch $\pi(i)$ ($\iff x_{i,\pi(i)}=1$)};
+  \node[font=\scriptsize\color{InkMuted}] at (7.45, -0.22) {Vectorized GPU batch gather: \texttt{tokens[:, perms]}};
+
+  % Arrow 2 -> 3
+  \draw[->, thick, AccentGreen] (11.18, 1.12) -- node[above, font=\scriptsize, align=center]{cycle\\decomp.} (12.42, 1.12);
+
+  % Layer 3: Disjoint Cycles
+  \node[font=\bfseries\footnotesize\color{AccentGreen}] at (14.55, 2.58) {(3) Disjoint Cycles $\mathcal{C}(\pi)$};
+  \draw[fill=SoftGreen, draw=AccentGreen!65!white, rounded corners=4pt] (12.58, 0.34) rectangle (16.52, 1.96);
+  \node[font=\footnotesize, align=center] at (14.55, 1.54) {$\mathcal{C}(\pi) = \{\textcolor{AccentRed}{(1, 6)},\; \textcolor{PrimaryBlue}{(9, 14)}\}$};
+  \node[font=\scriptsize, align=center] at (14.55, 1.00) {All other $12$ slots fixed:\\$\pi(i) = i$};
+  \node[font=\scriptsize\bfseries\color{AccentGreen}] at (14.55, 0.54) {$k(\pi) = |C_1| + |C_2| = 4$};
+\end{tikzpicture}%
+}
+\caption{Three isomorphic representations of a patch permutation. While the image is 2D, both SA and GA store and manipulate each candidate as an $O(N)$ 1D gather array $\pi$, and Sparse Cycle Crossover operates directly on its disjoint nontrivial cycles $\mathcal{C}(\pi)$.}
+\label{fig:rep}
+\end{figure}
+
+% ============================================================================
+\section{Complexity Analysis and Design Rationale}
+\label{sec:complexity}
+
+\subsection{Combinatorial Explosion of the Bounded Feasible Space}
+For a permutation $\pi \in S_N$ to displace \emph{exactly} $k$ patches, we must select the $k$ displaced positions in $\binom{N}{k}$ ways and apply a \emph{derangement} (a permutation with zero fixed points) to those $k$ elements. Writing the derangement number as $D_k = k! \sum_{m=0}^{k} \frac{(-1)^m}{m!} \approx \lfloor k!/e + \frac{1}{2} \rfloor$ (with $D_0=1, D_1=0$), the exact cardinality of the bounded feasible ball $\mathcal{B}_K$ is:
+\begin{equation}
+  |\mathcal{B}_K(N)| = \sum_{k=0}^{K} \binom{N}{k} D_k. \label{eq:ball_card}
+\end{equation}
+Table~\ref{tab:ball_scale} tabulates $|\mathcal{B}_K(N)|$ across our evaluated grid scales and displacement radii. Even for $N=196$ and $K=16$ ($8.2\%$ of patches), the feasible space reaches $9.35 \times 10^{35}$---exceeding our $Q = 2{,}000$ query budget by $32$ orders of magnitude---and climbs to $6.43 \times 10^{45}$ on the finer $28\times 28$ grid ($N=784$). By contrast, at $K=2$ ($N=196$), $|\mathcal{B}_2(196)| = 1 + \binom{196}{2} = 19{,}111$ is small enough for exact GPU brute-force enumeration, enabling exact Optimality Gap measurement in Section~\ref{sec:k2gap}.
+
+\begin{table}[t]
+\centering
+\caption{Exact bounded permutation space sizes $|\mathcal{B}_K(N)| = \sum_{k=0}^K \binom{N}{k} D_k$ versus fixed evaluation budget $Q = 2{,}000$. Exhaustive enumeration is feasible at $K=2$, but becomes astronomically intractable by $K=8$ and $K=16$.}
+\label{tab:ball_scale}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Grid Scale $N$ & $K = 2$ (1 swap) & $K = 4$ & $K = 8$ & $K = 16$ (Main) & $K = 32$ \\
+\midrule
+$N = 49$ ($7\times 7$)     & $1.18 \times 10^{3}$ & $1.94 \times 10^{6}$  & $6.85 \times 10^{12}$ & $2.66 \times 10^{25}$ & $6.66 \times 10^{47}$ \\
+$N = 196$ ($14\times 14$)  & $1.91 \times 10^{4}$ & $5.39 \times 10^{8}$  & $6.97 \times 10^{17}$ & $\mathbf{9.35 \times 10^{35}}$ & $5.72 \times 10^{71}$ \\
+$N = 784$ ($28\times 28$)  & $3.07 \times 10^{5}$ & $1.41 \times 10^{11}$ & $5.07 \times 10^{22}$ & $6.43 \times 10^{45}$ & $8.05 \times 10^{91}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Strong NP-Hardness Proof via QAP Reduction}
+\label{sec:qap_proof}
+We now provide the formal reduction promised in our presentation, showing that maximizing the patch-permutation objective is \textbf{strongly NP-hard} even in a single-layer bilinear self-attention specialization.
+
+\begin{theorem}[Strong NP-Hardness via QAP Reduction]
+\label{thm:nphard}
+Optimizing the patch-permutation objective $\max_{X \in \mathcal{B}_K} \mathcal{L}(X)$ over a parameterized Vision Transformer family $f_\theta$ is \textbf{strongly NP-hard} (and its decision version ``$\exists X \in \mathcal{B}_K$ such that $\mathcal{L}(X) > \tau$'' is NP-complete for rational weights).
+\end{theorem}
+
+\begin{proof}
+We reduce from the classical \textbf{Koopmans--Beckmann Quadratic Assignment Problem (QAP)}~\cite{koopmans1957qap}, which is strongly NP-hard~\cite{sahni1976qap}: given two $m \times m$ rational matrices $A = (A_{uv})$ (facility flows) and $B = (B_{ij})$ (location distances), find a permutation matrix $Y \in \Pi_m$ maximizing
+\[
+  F_{\mathrm{QAP}}(Y) \;=\; \mathrm{tr}(A Y^\top B Y) \;=\; \sum_{i=0}^{m-1} \sum_{j=0}^{m-1} \sum_{u=0}^{m-1} \sum_{v=0}^{m-1} B_{ij}\, A_{uv}\, y_{iu}\, y_{jv}.
+\]
+Without loss of generality, assume $K = m \le N$ (if $K < N$, pad $N - m$ dummy slots with zero position vectors and $N - m$ dummy patches with zero feature vectors, so any optimal assignment can keep all $N-m$ dummy patches fixed at $x_{ii}=1$, ensuring $k(X) \le m = K$).
+
+Construct a single-layer self-attention Vision Transformer instance with token embedding dimension $d = 2m$ as follows:
+\begin{enumerate}
+  \item \textbf{Orthogonal Content and Position Embeddings:} Assign each active patch $u \in \{0,\dots,m-1\}$ the one-hot content vector $p_u = [e_u; \mathbf{0}_m] \in \mathbb{R}^{2m}$ and each active grid slot $i \in \{0,\dots,m-1\}$ the orthogonal positional embedding $\mathrm{pos}_i = [\mathbf{0}_m; e_i] \in \mathbb{R}^{2m}$, where $e_u \in \mathbb{R}^m$ is the $u$-th standard basis vector. Under permutation matrix $X \in \Pi_N$ ($x_{iu}=1 \iff$ patch $u$ is in slot $i$), the input token at slot $i$ is $h_i(X) = [\sum_u x_{iu} e_u;\; e_i]$.
+  \item \textbf{Pairwise Attention Interaction Weights:} Choose query and key projections $W_Q, W_K \in \mathbb{R}^{2m \times m}$ acting solely on the positional subspace such that $(W_Q^\top h_i(X))^\top (W_K^\top h_j(X)) = B_{ij}$ (specifically, $W_Q = [\mathbf{0}; B^\top]$ and $W_K = [\mathbf{0}; I_m]$). Using a single unnormalized/linear-attention head (or softmax in the small-temperature Taylor limit $\alpha_{ij} \propto \exp(\epsilon B_{ij}) = 1 + \epsilon B_{ij} + O(\epsilon^2)$ with $\epsilon > 0$ sufficiently small so the $O(\epsilon^2)$ remainder is strictly smaller than the minimum nonzero rational gap of $F_{\mathrm{QAP}}$), the slot-$i$ attention output aggregates $\tilde{h}_i(X) = \sum_{j=0}^{m-1} B_{ij} W_V^\top h_j(X)$.
+  \item \textbf{Bilinear Content Readout:} Setting the residual/MLP readout block to compute the quadratic inner product $h_i(X)^\top M \tilde{h}_i(X)$ with $M = \mathrm{diag}(A, \mathbf{0})$ and $W_V = [I_m; \mathbf{0}]$ (expressible exactly via a 2-layer quadratic/ReLU-approximated FFN or a second attention head reading out into \texttt{[CLS]}), and setting the two-class classification head logits to $f_1(X) = \sum_{i=0}^{m-1} h_i(X)^\top M \tilde{h}_i(X)$ and $f_0(X) = 0$ (with true class $y=0$), the untargeted margin becomes:
+  \[\begin{aligned}
+    \mathcal{L}(X) \;=\; f_1(X) - f_0(X)
+    &\;=\; \sum_{i=0}^{m-1} \sum_{j=0}^{m-1} B_{ij} \left(\sum_{u=0}^{m-1} x_{iu} e_u\right)^\top A \left(\sum_{v=0}^{m-1} x_{jv} e_v\right) \\
+    &\;=\; \sum_{i,j,u,v} B_{ij} A_{uv} x_{iu} x_{jv} \;=\; F_{\mathrm{QAP}}(Y).
+  \end{aligned}\]
+\end{enumerate}
+All parameters $(W_Q, W_K, W_V, M, \{p_u\}, \{\mathrm{pos}_i\})$ are constructed in $O(N^2)$ polynomial time and size. Thus an exact optimizer for $\max_{X \in \mathcal{B}_K} \mathcal{L}(X)$ solves arbitrary QAP instances in polynomial time, proving strong NP-hardness.
+\end{proof}
+
+\begin{corollary}[Theoretical Inapproximability]
+\label{cor:inapprox}
+Unless $\mathrm{P} = \mathrm{NP}$, no polynomial-time algorithm can guarantee any finite constant approximation ratio $\alpha > 0$ for the general patch-permutation optimization problem.
+\end{corollary}
+\begin{proof}
+Sahni and Gonzalez~\cite{sahni1976qap} proved that unless $\mathrm{P}=\mathrm{NP}$, general QAP admits no polynomial-time $\alpha$-approximation for any finite constant $\alpha$ (by encoding Hamiltonian Cycle into $0$ vs.\ arbitrarily large cost gaps). Since Theorem~\ref{thm:nphard} embeds QAP directly into $\mathcal{L}(X)$---and real 12-layer ViTs additionally introduce sign-changing, non-convex, non-submodular softmax and GELU nonlinearities---no worst-case constant-factor approximation algorithm exists.
+\end{proof}
+
+\subsection{Design Rationale: Why Classical Approaches Fail}
+Theorem~\ref{thm:nphard} and Corollary~\ref{cor:inapprox} explain why exact optimization and constant-factor approximation algorithms cannot apply. Table~\ref{tab:why_fail} further summarizes why three standard optimization paradigms break down on a 12-layer pretrained white-box ViT, motivating our move to \textbf{feasibility-preserving discrete metaheuristics}. Importantly, our setting is \textbf{white-box} (all model weights and gradients are fully accessible), NOT black-box; gradient descent fails because \emph{whole-patch permutation itself is a discrete $0\text{-}1$ action}, not because gradients are hidden.
+
+\begin{table}[t]
+\centering
+\caption{Why standard combinatorial and continuous optimization paradigms fail on bounded patch permutation of a 12-layer white-box ViT, motivating structure-aware discrete metaheuristics.}
+\label{tab:why_fail}
+\small
+\begin{tabular}{p{3.0cm} p{4.2cm} p{7.1cm}}
+\toprule
+Paradigm & Concrete Example & Fundamental Structural Bottleneck \\
+\midrule
+Exact IP / MILP & Gurobi, CPLEX, Branch-and-Bound & 12 layers of $\mathrm{Softmax}(QK^\top/\sqrt{d})V$, LayerNorm, and GELU are deeply non-convex and non-linear; linearizing bilinear attention across 196 tokens creates millions of Big-$M$ variables with vacuous LP relaxations. \\
+\addlinespace[4pt]
+Dynamic Programming & Subset / Bitmask DP & Global self-attention couples every pair of patch slots simultaneously, destroying optimal substructure; subset states explode as $O(2^{196})$. \\
+\addlinespace[4pt]
+Continuous Gradient Relaxation & PGD, Gumbel-Sinkhorn on Birkhoff polytope & Model weights are fully white-box, yet swapping whole patches is discrete $\{0,1\}$. Relaxing $x_{ij} \in [0,1]$ inputs pixel-blended ``ghost'' images $\sum_j x_{ij} p_j$; gradient steps exploit continuous blending artifacts that collapse upon Hungarian rounding and fail to preserve exact $k(X) \le K$. \\
+\addlinespace[4pt]
+\textbf{Discrete Metaheuristics (Ours)} & \textbf{Bounded SA \& Sparse Memetic GA} & Operates natively on valid discrete permutations $\pi \in \mathcal{B}_K$ ($0$ rounding gap, $0$ repair loss), respecting both $k(\pi) \le K$ and forward query budget $Q = 2{,}000$. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% ============================================================================
+\section{Method Design and Theoretical Analysis}
+\label{sec:method}
+
+We design and systematically compare two complementary metaheuristic paradigms tailored specifically to the sparse Hamming ball $\mathcal{B}_K$: a single-trajectory local search (\textbf{Bounded Simulated Annealing}) and a GPU-parallel evolutionary solver (\textbf{Sparse Memetic Genetic Algorithm}). Both operate on the 1D gather array $\pi \in S_N$ and share a unified lexicographic comparator for Problem~B:
+\begin{equation}
+  \mathrm{key}_B(\pi) \;=\; \begin{cases}
+    (1,\; -k(\pi),\; \mathcal{L}(\pi)), & \text{if } \pi \text{ misclassifies the image } (\mathcal{L}(\pi)>0 \text{ or argmax error}), \\
+    (0,\; 0,\; \mathcal{L}(\pi)), & \text{otherwise.}
+  \end{cases}
+\end{equation}
+Under $\mathrm{key}_B$, any misclassified permutation strictly dominates every correctly classified one; among misclassified solutions, smaller displaced count $k(\pi)$ strictly wins, with higher error margin breaking ties.
+
+\subsection{Feasibility-Preserving Sparse Neighborhood Operators}
+To explore $\mathcal{B}_K$ without ever leaving the feasible set or invoking post-hoc repair, we define three atomic local moves on the 1D gather array $\pi$ (with displaced index set $D(\pi)=\{i : \pi(i)\neq i\}$ and fixed set $F(\pi)=\{i : \pi(i)=i\}$), selected with default weights $(0.45, 0.40, 0.15)$ masked by legality:
+
+\begin{enumerate}
+  \item \textbf{\texttt{Add-Swap}} (legal iff $k(\pi) \le K - 2$ and $|F(\pi)| \ge 2$): Pick two distinct fixed slots $i, j \in F(\pi)$ and swap $\pi(i) \leftrightarrow \pi(j)$. This creates a new 2-cycle $(i,j)$, changing displacement by $\Delta k = +2$ while guaranteeing $k(\pi') \le K$.
+  \item \textbf{\texttt{Replace-Target}} (legal iff $k(\pi) \ge 2$ and $|F(\pi)| \ge 1$): Pick a displaced slot $i \in D(\pi)$, locate its pre-image $j$ such that $\pi(j) = i$, restore slot $i$ to identity via \texttt{revert\_index}$(\pi, i)$ (swapping $\pi(i)$ and $\pi(j)$ so $\pi'(i)=i$), then pick a fresh fixed slot $i' \in F(\pi)$ and swap $\pi'(i') \leftrightarrow \pi'(j)$. This redirects a displacement to a new target with $\Delta k \in \{0, -1\}$.
+  \item \textbf{\texttt{Revert-Step}} (legal iff $k(\pi) \ge 2$): Pick $i \in D(\pi)$ and execute \texttt{revert\_index}$(\pi, i)$, placing patch $i$ back home and shrinking its cycle by one (or eliminating a 2-cycle completely), yielding $\Delta k \in \{-1, -2\}$.
+\end{enumerate}
+
+\subsection{Route I: Bounded Simulated Annealing (SA)}
+Starting from the clean identity permutation $\pi^{(0)} = I$, Bounded SA (Algorithm~\ref{alg:sa}) performs $Q$ single-chain Metropolis steps using the bounded neighborhood above under a geometric cooling schedule $T_t = T_0 (T_{\mathrm{end}}/T_0)^{t/(Q-1)}$ with $T_0 = 1.0$ and $T_{\mathrm{end}} = 0.01$. Improving or equal candidates are always accepted; worsening candidates with scalar fitness drop $\Delta < 0$ are accepted with probability $\exp(\Delta / T_t)$, allowing the chain to escape local optima before freezing into high-margin regions near the end of the budget. To isolate the effect of stochastic uphill acceptance, we also evaluate a greedy \textbf{Hill Climbing} ablation using the exact same three operators (accepting only strict improvements, restarting from $I$ after 100 stagnant steps).
+
+\begin{algorithm}[t]
+\caption{Bounded Simulated Annealing (SA) on 1D Gather Permutations}
+\label{alg:sa}
+\small
+\begin{algorithmic}[1]
+\Require Clean patches $P_{\mathrm{orig}}$, true label $y$, max radius $K$, query budget $Q$, temperatures $T_0=1.0, T_{\mathrm{end}}=0.01$, problem $\in \{\text{A}, \text{B}\}$.
+\State Initialize $\pi \gets [0, 1, \dots, N-1]$ (identity); evaluate clean $(\mathcal{L}_0, \text{err}_0)$ and track global best $\pi^*$.
+\State Set $K_{\mathrm{cap}} \gets K$ if Problem~A else $N$.
+\For{$t = 0$ to $Q - 1$}
+  \State $\pi' \gets \textsc{ProposeBoundedNeighbor}(\pi, K_{\mathrm{cap}})$ \Comment{Add-Swap / Replace-Target / Revert-Step, $O(N)$}
+  \State $(\mathcal{L}', \text{err}') \gets \textsc{EvaluateSingle}(\pi')$ \Comment{1 serial GPU forward pass; updates global best $\pi^*$}
+  \State $\text{better} \gets \big(\mathrm{key}(\pi') \succeq \mathrm{key}(\pi)\big)$; \quad compute fitness difference $\Delta \gets \Phi(\pi') - \Phi(\pi)$
+  \State $T_t \gets T_0 \cdot (T_{\mathrm{end}} / T_0)^{t / \max(1, Q-1)}$
+  \If{$\text{better}$ \textbf{or} $\mathrm{Uniform}(0,1) < \exp(\min(0, \Delta / T_t))$}
+    \State $\pi \gets \pi'$
+  \EndIf
+\EndFor
+\State \Return $\pi^*$ (best margin for Problem~A; minimum-$k$ misclassified solution for Problem~B).
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Route II: Sparse Memetic Genetic Algorithm and Worked Crossover Comparison}
+\label{sec:sparse_ga}
+While SA finds strong solutions, its Markov dependency forces $Q = 2{,}000$ strictly serial \texttt{Batch=1} GPU forward passes ($\approx 16.85\,\text{s}$/image). Evolutionary search naturally evaluates an entire generation of children in a single GPU batch, \emph{provided} its crossover operator respects both permutation validity and the sparse bound $k(\pi) \le K$.
+
+\paragraph{Worked Toy Example: Why Naive Slicing and Classic PMX Fail, and Why Sparse Cycle Crossover Works.}
+To illustrate the exact mechanics of permutation conflicts (a core issue in permutation-based GAs), consider $N = 8$ patches with displacement budget $K = 4$ and two feasible parents:
+\begin{align*}
+  \pi_A &= [\,\mathbf{2},\; 1,\; \mathbf{0},\; 3,\; \mathbf{6},\; 5,\; \mathbf{4},\; 7\,], && k(\pi_A)=4, \quad \mathcal{C}(\pi_A) = \{(0, 2),\; (4, 6)\}, \\
+  \pi_B &= [\,0,\; \mathbf{5},\; 2,\; 3,\; \mathbf{7},\; \mathbf{1},\; 6,\; \mathbf{4}\,], && k(\pi_B)=4, \quad \mathcal{C}(\pi_B) = \{(1, 5),\; (4, 7)\}.
+\end{align*}
+Table~\ref{tab:worked_crossover} traces three crossover operators on this exact pair $(\pi_A, \pi_B)$:
+\begin{enumerate}
+  \item \textbf{Naive One-Point Crossover (cut at index 4, $\pi_A[0:4] \,\|\, \pi_B[4:8]$):} Produces $[2, \mathbf{1}, 0, 3 \mid 7, \mathbf{1}, 6, 4]$. Patch \texttt{1} appears twice (slots 1 and 5) while patch \texttt{5} vanishes---an \emph{invalid non-bijective array} violating~\eqref{eq:bistochastic}.
+  \item \textbf{Classic PMX~\cite{goldberg1985pmx} (segment $[1:5)$):} Copies $\pi_A[1:5]=[1,0,3,6]$ into child slots $1\dots 4$, then chases PMX mapping chains for displaced alleles from $\pi_B[1:5]=[5,2,3,7]$: $5\mapsto 1 \to \text{slot } 5$, $2\mapsto 0 \to \text{slot } 0$, $7\mapsto 6 \to \text{slot } 6$, inheriting slot $7$ ($4$) from $\pi_B$. The result $\pi_{\mathrm{PMX}} = [2, 1, 0, 3, 6, 5, 7, 4]$ is a valid bijection, \emph{but merges $(4,6)$ and $(4,7)$ into a 3-cycle $(4,6,7)$ alongside $(0,2)$}, inflating displacement to \textbf{$k = 5 > K = 4$}! Post-hoc random repair (\texttt{repair\_to\_hamming\_ball}) must then randomly revert displaced indices back inside $\mathcal{B}_4$, frequently destroying useful swaps from $\pi_A$; in Problem~B (no hard cap $K$), unrestrained PMX merges snowball to a median of \textbf{96 displaced patches}.
+  \item \textbf{Our Sparse Cycle Crossover (\texttt{sparse\_cycle\_crossover}):} Extracts the union of nontrivial cycles $\mathcal{U} = \{(0,2), (1,5), (4,6), (4,7)\}$, shuffles $\mathcal{U}$, and greedily packs cycles that are \emph{vertex-disjoint} from already-used slots ($V(C) \cap U = \emptyset$) and fit within the budget ($|U| + |C| \le 4$). Selecting $(0,2)$ ($|U|=2$) then $(1,5)$ ($|U|=4$) skips $(4,6)$ and $(4,7)$ (full budget; moreover, picking $(4,6)$ first would automatically reject $(4,7)$ because vertex $4$ conflicts!). Filling untouched indices with identity yields $\pi_{\mathrm{sparse}} = [2, 5, 0, 3, 4, 1, 6, 7]$: \textbf{zero duplicate conflicts, strictly $k=4 \le K$, zero repair overhead}, cleanly inheriting one sensitive swap from each parent.
+\end{enumerate}
+
+\begin{table}[t]
+\centering
+\caption{Exact worked crossover trace on $N=8, K=4$ with $\pi_A=[2,1,0,3,6,5,4,7]$ ($k=4$) and $\pi_B=[0,5,2,3,7,1,6,4]$ ($k=4$). Only Sparse Cycle Crossover simultaneously guarantees bijection validity, bounded displacement, and zero destructive repair.}
+\label{tab:worked_crossover}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccc}
+\toprule
+Crossover Method & Resulting Child Array $\pi_{\mathrm{child}}$ & Valid Bijection? & Displaced $k$ & Needs Repair? \\
+\midrule
+Naive One-Point (cut $=4$) & $[2, \textcolor{AccentRed}{\mathbf{1}}, 0, 3, 7, \textcolor{AccentRed}{\mathbf{1}}, 6, 4]$ & \textcolor{AccentRed}{\textbf{No}} (dup \texttt{1}, lost \texttt{5}) & N/A & Illegal \\
+Classic PMX (slice $[1{:}5)$) & $[2, 1, 0, 3, \mathbf{6}, 5, \mathbf{7}, \mathbf{4}]$ & Yes & \textcolor{AccentRed}{$\mathbf{5 > 4}$} & \textcolor{AccentRed}{\textbf{Yes}} (random revert) \\
+\textbf{Sparse Cycle Crossover (Ours)} & $[\mathbf{2}, \mathbf{5}, \mathbf{0}, 3, 4, \mathbf{1}, 6, 7]$ & \textcolor{AccentGreen}{\textbf{Yes}} & \textcolor{AccentGreen}{$\mathbf{4 \le 4}$} & \textcolor{AccentGreen}{\textbf{No}} (0 repair) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\paragraph{Memetic Local Refinement.}
+To combine evolutionary breadth with fine-grained local exploitation (Algorithm~\ref{alg:ga}), we pair Sparse GA ($P=32$ individuals, $E=4$ elites, tournament size $3$, $p_c=0.85, p_m=0.5$, initialized uniformly across even radii $\{2, 4, \dots, \min(K,8)\}$ plus $I$) with task-specific charged local search whose every query counts strictly inside $Q=2{,}000$:
+\begin{itemize}
+  \item \textbf{Problem~A (Batched Elite Intensification):} Every 3 generations, generate $M=16$ deduplicated bounded neighbors (\texttt{Add-Swap} / \texttt{Replace-Target}) around the global best $\pi^*$ and evaluate all 16 in a single GPU batch.
+  \item \textbf{Problem~B (Tightened Radius + Greedy Backward Pruning):} Whenever a new smallest misclassified solution with $k^* > 2$ is discovered, tighten the evolutionary cap to $K_{\mathrm{active}} = \max(2, k^* - 1)$ and run \texttt{\_backward\_prune}: iterate over each $i \in D(\pi^*)$, test \texttt{revert\_index}$(\pi^*, i)$, and accept immediately if the image remains misclassified, repeating passes until irreducible or budget exhaustion.
+\end{itemize}
+
+\begin{algorithm}[t]
+\caption{Sparse Memetic Genetic Algorithm (GPU-Batched Evolution + Charged Local Search)}
+\label{alg:ga}
+\small
+\begin{algorithmic}[1]
+\Require Clean patches $P_{\mathrm{orig}}$, label $y$, cap $K$, budget $Q$, $P=32$, $E=4$, $p_c=0.85, p_m=0.5$, problem $\in \{\text{A}, \text{B}\}$.
+\State Initialize population $\mathcal{P}$ of size $P$ ($I$ + random sparse derangements with even radii $\le \min(K_{\mathrm{cap}}, 8)$); batch-evaluate $\mathcal{P}$ on GPU.
+\State $g \gets 0$, $\text{last\_pruned} \gets \infty$.
+\While{remaining queries $> 0$ \textbf{and} not converged}
+  \If{Problem~B \textbf{and} best fooled $k^* > 2$ \textbf{and} $k^* < \text{last\_pruned}$}
+    \State $\pi_{\mathrm{pruned}} \gets \textsc{BackwardPrune}(\pi^*_{\mathrm{fooled}})$ \Comment{Greedy 1-revert passes; all queries charged to $Q$}
+    \State Merge $\pi_{\mathrm{pruned}}$ into $\mathcal{P}$; $\text{last\_pruned} \gets$ updated $k^*$.
+  \EndIf
+  \If{Problem~B \textbf{and} $k^* \le 2$} \textbf{break} \EndIf \Comment{Provable global minimum $k_{\min}=2$ reached!}
+  \State $K_{\mathrm{active}} \gets \min(K_{\mathrm{cap}}, \max(2, k^* - 1))$ if (Problem~B and $k^*$ exists) else $K_{\mathrm{cap}}$.
+  \State Keep top $E$ elites $\mathcal{E} \subset \mathcal{P}$; $\mathcal{O} \gets \emptyset$.
+  \For{$j = 1$ to $P - E$}
+    \State Select $\pi_a, \pi_b \gets \textsc{Tournament}(\mathcal{P}, s=3)$.
+    \State With prob.\ $p_c$: $\pi_c \gets \textsc{SparseCycleCrossover}(\pi_a, \pi_b, K_{\mathrm{active}})$; else copy/pack $\pi_a$ into $K_{\mathrm{active}}$.
+    \State With prob.\ $p_m$: $\pi_c \gets \textsc{ProposeBoundedNeighbor}(\pi_c, K_{\mathrm{active}})$.
+    \State Append $\pi_c$ to $\mathcal{O}$.
+  \EndFor
+  \State Batch-evaluate all $P - E = 28$ children $\mathcal{O}$ in \textbf{one GPU forward pass}; $\mathcal{P} \gets \mathcal{E} \cup \mathcal{O}$; $g \gets g + 1$.
+  \If{Problem~A \textbf{and} $g \bmod 3 = 0$}
+    \State Batch-evaluate $16$ deduplicated bounded neighbors of $\pi^*$ on GPU and merge into $\mathcal{P}$.
+  \EndIf
+\EndWhile
+\State \Return $\pi^*$.
+\end{algorithmic}
+\end{algorithm}
+
+\subsection{Formal Theoretical Properties and Time/Space Complexity}
+Although Corollary~\ref{cor:inapprox} rules out worst-case constant approximation ratios, our operators satisfy three formal structural guarantees:
+
+\begin{proposition}[Exact Feasibility Invariant]
+\label{prop:feas}
+For any $\pi, \pi_a, \pi_b \in \mathcal{B}_K$, every candidate returned by \textup{\textsc{ProposeBoundedNeighbor}} and \textup{\textsc{SparseCycleCrossover}} strictly satisfies $\pi' \in \Pi_N$ and $k(\pi') \le K$ without post-hoc repair.
+\end{proposition}
+\begin{proof}
+Each neighborhood move composes transpositions on $S_N$ and therefore stays in $\Pi_N$; legality masks ensure \texttt{Add-Swap} fires only when $k(\pi) \le K - 2$ (so $k(\pi') = k(\pi)+2 \le K$), while \texttt{Replace-Target} and \texttt{Revert-Step} satisfy $\Delta k \le 0$. For \textsc{SparseCycleCrossover}, selected cycles $C_1, \dots, C_r$ satisfy $V(C_p) \cap V(C_q) = \emptyset$ ($p \neq q$) and $\sum_{p=1}^r |C_p| \le K$; assigning $\pi'(v) = \mathrm{next}_{C_p}(v)$ on $\bigcup_p V(C_p)$ and $\pi'(v)=v$ elsewhere defines a bijection with exact Hamming displacement $k(\pi') = \sum_{p=1}^r |C_p| \le K$.
+\end{proof}
+
+\begin{proposition}[Neighborhood Connectivity and $O(K)$ Diameter]
+\label{prop:conn}
+For any $K \ge 4$ and $N \ge K$, the neighborhood graph induced by $\{\texttt{Add-Swap}, \texttt{Replace-Target}, \texttt{Revert-Step}\}$ on $\mathcal{B}_K$ is connected with diameter at most $2K - 2$.
+\end{proposition}
+\begin{proof}
+Starting from any $\pi \in \mathcal{B}_K$ with $k(\pi) \le K$, repeatedly applying \texttt{Revert-Step} decreases $k$ by at least $1$ per step (and by $2$ on the final 2-cycle), reaching the identity $I$ in at most $k(\pi) - 1 \le K - 1$ steps while keeping $k$ monotonically decreasing ($\le K$). Conversely, any permutation $\sigma \in \mathcal{B}_K$ can be built from $I$ in at most $K - 1$ steps by creating each cycle of $\sigma$: a cycle $(v_1, \dots, v_\ell)$ starts with one \texttt{Add-Swap} $(v_1, v_2)$ and extends one vertex at a time via swaps between a displaced vertex and a fixed vertex (or directly via reverse \texttt{Revert-Step} transitions, which correspond to valid \texttt{Add-Swap}/\texttt{Replace-Target} chains whenever $K \ge 4$). Concatenating $\pi \to I \to \sigma$ yields a valid path in $\mathcal{B}_K$ of length at most $2K - 2$. Hence the SA Markov chain is irreducible on $\mathcal{B}_K$.
+\end{proof}
+
+\begin{proposition}[1-Revert Minimality of Backward Pruning]
+\label{prop:minimal}
+If \textup{\textsc{BackwardPrune}} terminates on $\pi_{\mathrm{pruned}}$ before budget $Q$ is exhausted, then $\pi_{\mathrm{pruned}}$ is a 1-revert minimal adversarial permutation: $\mathcal{L}(\pi_{\mathrm{pruned}}) > 0$ (or misclassified), yet reverting any single displaced patch $i \in D(\pi_{\mathrm{pruned}})$ restores correct classification.
+\end{proposition}
+\begin{proof}
+Immediate from the termination condition: the outer loop exits early only if an entire sweep over all $i \in D(\pi)$ finds no $i$ for which \texttt{revert\_index}$(\pi, i)$ remains misclassified (or if $k(\pi) = 2$, which is already globally minimal since $k \neq 1$).
+\end{proof}
+
+\paragraph{Computational Complexity and GPU Parallelism.}
+Let $T_{\mathrm{ViT}}(N) = O\big(L(N d^2 + N^2 d)\big) = O(N^2)$ denote the FLOPs of one forward pass through an $L$-layer ViT with token dimension $d$. Table~\ref{tab:complexity} contrasts CPU operator cost, total computational work, GPU serial round depth (which governs real wall-clock latency), and memory footprint. Both algorithms perform asymptotically identical total work dominated by $Q \cdot T_{\mathrm{ViT}}(N)$; however, SA's sequential Markov chain requires $Q = 2{,}000$ serial \texttt{Batch=1} GPU kernel launches, whereas Sparse Memetic GA packs $P - E = 28$ offspring per generation into only $\approx 75\text{--}90$ batched GPU launches---trading $O(P)$ extra memory for an order-of-magnitude wall-clock speedup.
+
+\begin{table}[t]
+\centering
+\caption{Time complexity, GPU serial depth (span), and space complexity of Bounded SA versus Sparse Memetic GA ($N$: patches, $K$: max displaced budget, $Q$: query budget, $P=32$: population size, $E=4$: elites).}
+\label{tab:complexity}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Complexity Metric & Bounded SA & Sparse Memetic GA & Key Driver \\
+\midrule
+Per-Candidate CPU Cost & $O(N)$ & $O(N + K\log K) = O(N)$ & Linear cycle extraction + greedy packing \\
+Total Work (FLOPs) & $O\big(Q(N + T_{\mathrm{ViT}}(N))\big)$ & $O\big(Q(N + \log P + T_{\mathrm{ViT}}(N))\big)$ & Dominated by $Q$ ViT passes ($O(QN^2)$) \\
+\textbf{GPU Serial Rounds (Span)} & \textbf{$Q$ rounds} ($2{,}000\times$ \texttt{BS=1}) & \textbf{$\approx \lceil Q/(P-E)\rceil$} ($\approx 77\times$ \texttt{BS=28}) & \textbf{Explains $11.5\times$ real wall-clock speedup} \\
+Space (CPU / GPU VRAM) & $O(N)$ / $O(N^2)$ & $O(P N)$ / $O(P N^2)$ & Population parallelization trade-off \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ============================================================================
+\section{Empirical Evaluation and Real-World ImageNet Analysis}
+\label{sec:experiments}
+
+\subsection{Experimental Setup and Real-World Dataset Provenance}
+All experiments use the official ImageNet-1K validation dataset~\cite{deng2009imagenet} (\texttt{ILSVRC2012 val}, 50{,}000 images across 1{,}000 object categories) evaluated on a standard pretrained \texttt{DeiT-Tiny/16} (\texttt{deit\_tiny\_\allowbreak patch16\_224} from \texttt{timm}; $L=12$, $d=192$, bicubic resize to $248$, center crop $224\times 224$, standard ImageNet normalization). We construct a clean 100-image benchmark manifest (\texttt{course\_deit\_\allowbreak tiny\_clean\_100.json}) via seeded round-robin screening (\texttt{seed=42}, examining 159 images) such that all 100 images span \textbf{100 distinct ImageNet-1K classes} and are initially classified correctly by \texttt{DeiT-T/16} ($100\%$ clean accuracy). Every solver shares an identical strict budget of $Q = 2{,}000$ forward evaluations enforced by \texttt{QueryBudgetEvaluator}, with main Problem~A displacement cap $K = 16$ ($8.2\%$ of $N=196$ patches) and GPU forward chunk size $64$ in exact \texttt{float32} precision on an NVIDIA RTX 5880 Ada GPU.
+
+We compare six solvers covering random search, local search, classic evolutionary baselines, and our structure-aware methods: (1)~\textbf{Budgeted Random} (uniformly sampling feasible radii and derangements), (2)~\textbf{Hill Climbing} (greedy bounded local search with identity restarts), (3)~\textbf{SA} (Algorithm~\ref{alg:sa}), (4)~\textbf{PMX Repair GA} (classic PMX~\cite{goldberg1985pmx} + swap mutation + random Hamming repair), (5)~\textbf{Sparse GA} (Algorithm~\ref{alg:ga} without local search), and (6)~\textbf{Sparse Memetic GA} (full Algorithm~\ref{alg:ga}).
+
+\subsection{Main Benchmark Comparison and Statistical Significance}
+Table~\ref{tab:main_results} reports the full 100-image comparison on Problem~A ($K=16$) and Problem~B, paired with two-sided Wilcoxon signed-rank tests and multi-seed stability across seeds $\{42, 43, 44\}$. Figures~\ref{fig:conv_cdf}(a)--(b) visualize the Problem~A convergence curves and Problem~B cumulative success profiles.
+
+\begin{table}[t]
+\centering
+\caption{Main solver comparison on 100 ImageNet-1K validation images (\texttt{DeiT-T/16}, $N=196, Q=2{,}000$, baseline seed $42$; Problem~A uses $K=16$). Problem~B median $k^*$ and percentages use the full 100-image denominator; full-capped paired two-sided Wilcoxon tests replace unfooled cases with $N+1=197$.}
+\label{tab:main_results}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccccccc}
+\toprule
+ & \multicolumn{4}{c}{\textbf{Problem A ($K=16, Q=2{,}000$)}} & \multicolumn{5}{c}{\textbf{Problem B (Min $k^*, Q=2{,}000$)}} \\
+\cmidrule(lr){2-5} \cmidrule(lr){6-10}
+Solver & Margin & ASR & Time (s) & $p$ (vs SA / M-GA) & ASR & Med $k^*$ (IQR) & $\le 2$ & $\le 6$ & Time (s) \\
+\midrule
+Budgeted Random & $-1.048$ & $35.0\%$ & $0.884$ & $.0000 / .0000$ & $76.0\%$ & $76\;(7\text{--}165)$ & $18\%$ & $24\%$ & $0.780$ \\
+Hill Climbing   & $+1.290$ & $66.0\%$ & $16.336$ & $.0187 / .9233$ & $\mathbf{98.0\%}$ & $12\;(4\text{--}22)$ & $20\%$ & $41\%$ & $16.613$ \\
+\textbf{SA (Route I)} & $\mathbf{+1.443}$ & $\mathbf{68.0\%}$ & $16.852$ & $\text{---} / .0333$ & $\mathbf{98.0\%}$ & $\mathbf{10}\;(4\text{--}20)$ & $\mathbf{21\%}$ & $\mathbf{42\%}$ & $16.486$ \\
+\midrule
+PMX Repair GA   & $+0.666$ & $60.0\%$ & $1.064$ & $.0000 / .0000$ & $\mathbf{98.0\%}$ & $96\;(50\text{--}132)$ & $2\%$  & $7\%$  & $1.045$ \\
+Sparse GA       & $+1.055$ & $66.0\%$ & $1.451$ & $.0000 / .0001$ & $90.0\%$ & $11\;(4\text{--}33)$ & $20\%$ & $41\%$ & $1.558$ \\
+\textbf{Sparse Memetic GA} & $+1.309$ & $67.0\%$ & $\mathbf{1.459}$ & $.0333 / \text{---}$ & $93.0\%$ & $11\;(3\text{--}29)$ & $\mathbf{21\%}$ & $\mathbf{42\%}$ & $\mathbf{2.314}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.95\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig1_convergence_problem_a.png}
+    \caption{Problem~A convergence ($K=16$): mean best error margin (left) and cumulative ASR (right) vs.\ queries.}
+  \end{subfigure}\\[0.5em]
+  \begin{subfigure}[b]{0.60\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig2_kstar_cdf_problem_b.png}
+    \caption{Problem~B cumulative attack success rate using at most $k$ displaced patches.}
+  \end{subfigure}
+  \caption{Main 100-image benchmark curves (\texttt{DeiT-T/16}, $N=196, Q=2{,}000$). Sparse Memetic GA surpasses $50\%$ ASR within the first $500$ queries and nearly matches SA's final ASR ($67\%$ vs.\ $68\%$) at $11.5\times$ higher speed, while SA achieves the best late-stage refinement and smallest Problem~B median $k^*=10$.}
+  \label{fig:conv_cdf}
+\end{figure}
+
+\paragraph{Key Empirical Findings and Ablations.}
+\begin{itemize}
+  \item \textbf{Directional Search vs.\ Budgeted Random:} Random sampling fails dramatically on Problem~A ($-1.048$ mean margin, $35.0\%$ ASR) and needs a median of $76$ patches to flip an image on Problem~B. Both SA ($+1.443$, $68.0\%$ ASR, median $k^*=10$) and Sparse Memetic GA ($+1.309$, $67.0\%$ ASR, median $k^*=11$) outperform random search with $p < 10^{-4}$.
+  \item \textbf{Ablation 1 --- Value of Simulated Annealing (SA vs.\ Hill Climbing):} Accepting occasional uphill moves yields statistically significant improvements over greedy Hill Climbing on \emph{both} Problem~A ($+1.443$ vs.\ $+1.290$, Wilcoxon $p = 0.0187$) and Problem~B (median $k^*$: $10$ vs.\ $12$, full-capped Wilcoxon $p = 0.0058$), confirming that escaping early local optima matters in non-convex attention landscapes.
+  \item \textbf{Ablation 2 --- Value of Sparse Cycle Crossover (Sparse GA vs.\ PMX Repair GA):} Replacing classic PMX+Repair with our conflict-free Sparse Cycle Crossover boosts Problem~A margin from $+0.666$ to $+1.055$ ($p < 10^{-4}$) and collapses Problem~B median $k^*$ from \textbf{$96$ patches down to $11$ patches} (raising $\Pr[k^* \le 6]$ from $7\%$ to $41\%$), directly validating the worked example in Table~\ref{tab:worked_crossover}.
+  \item \textbf{Ablation 3 --- Value of Memetic Refinement (Sparse Memetic GA vs.\ Sparse GA):} Adding batched elite intensification and greedy backward pruning raises Problem~A margin from $+1.055$ to $+1.309$ ($p = 0.0001$) and significantly sharpens Problem~B ($p = 0.0379$, lifting $\Pr[k^* \le 4]$ from $32\%$ to $35\%$ and $\Pr[k^* \le 16]$ from $57\%$ to $59\%$).
+  \item \textbf{Quality--Speed Trade-Off and Multi-Seed Stability:} Across three independent random seeds $\{42, 43, 44\}$ on Problem~A, SA achieves $1.456 \pm 0.028$ margin ($68.3 \pm 0.5\%$ ASR, $17.32\,\text{s}$/img) while Sparse Memetic GA achieves $1.314 \pm 0.015$ margin ($66.3 \pm 0.5\%$ ASR, $1.55\,\text{s}$/img)---an \textbf{$11.5\times$ speedup on Problem~A} ($1.459\,\text{s}$ vs.\ $16.852\,\text{s}$ at seed 42) and \textbf{$7.1\times$ speedup on Problem~B} ($2.314\,\text{s}$ vs.\ $16.486\,\text{s}$). Note also that \textbf{$21.0\%$ of all 100 images reach $k^* = 2$}, hitting the absolute theoretical lower bound $k_{\min}=2$ ($\text{Optimality Gap} = 0\%$).
+\end{itemize}
+
+\subsection{Exact Optimality Gap Audit via Exhaustive \texorpdfstring{$K=2$}{K=2} Enumeration}
+\label{sec:k2gap}
+Although the exact global optimum $\mathrm{OPT}$ is computationally unreachable at $K=16$ ($|\mathcal{B}_{16}| = 9.35 \times 10^{35}$), at $K=2$ the entire feasible neighborhood has exactly $\binom{196}{2} = 19{,}110$ nontrivial swaps. To directly quantify the \emph{Optimality Gap} and \emph{Empirical Approximation Ratio} of our metaheuristics against the true global optimum, we exhaustively evaluated all $19{,}110$ swaps in exact \texttt{float32} precision across all 50 images of our $K$-sweep subset (verifying token-gather equivalence against full image reconstruction to max difference $2.38 \times 10^{-6}$).
+
+Because the raw margin $\mathcal{L}(X)$ crosses zero (negative at identity $I$, positive when misclassified), we measure quality relative to the identity baseline $\mathcal{L}(I) \in \mathcal{B}_2$ via the strictly bounded \textbf{normalized empirical approximation ratio} $\hat{\rho} \in [0, 1]$ and \textbf{optimality gap}:
+\begin{equation}
+  \hat{\rho}(X_{\mathrm{ALG}}) \;=\; \frac{\mathcal{L}(X_{\mathrm{ALG}}) - \mathcal{L}(I)}{\mathcal{L}(X_{\mathrm{OPT}}) - \mathcal{L}(I)}, \qquad
+  \mathrm{Gap}(X_{\mathrm{ALG}}) \;=\; 1 - \hat{\rho}(X_{\mathrm{ALG}}). \label{eq:emp_gap}
+\end{equation}
+Table~\ref{tab:k2_gap} summarizes the exact optimality audit at $Q = 2{,}000$ (exploring only $10.5\%$ of the $19{,}110$ feasible swaps). Three striking observations emerge:
+\begin{itemize}
+  \item \textbf{Tight Optimality Gaps and High Exact-Hit Rates:} Both SA (mean $\hat{\rho} = 0.907$, median $0.980$, mean Gap $9.3\%$, \textbf{$48.0\%$ exact global-optimum hit rate}) and Sparse Memetic GA (mean $\hat{\rho} = 0.881$, median $0.979$, mean Gap $11.9\%$, \textbf{$46.0\%$ exact hit rate}) recover $90.9\%$ ($10/11$) of all truly $K=2$-foolable images---even finding global optima on needle-in-a-haystack instances with only $4$ fooling pairs out of $19{,}110$ (e.g., \texttt{s0002550}, $0.02\%$ of the space).
+  \item \textbf{PMX+Repair Collapse Even at $K=2$:} Classic PMX+Repair suffers a massive \textbf{$40.0\%$ optimality gap} and \textbf{$0.0\%$ exact-OPT hit rate}---performing even worse than Budgeted Random ($29.0\%$ gap)---because random segment slicing disrupts single 2-swaps and forces blind random repair. Replacing PMX with Sparse Cycle Crossover drops the gap by half ($19.2\%$, $34.0\%$ exact hits), and adding Memetic local refinement tightens it further to $11.9\%$ ($46.0\%$ exact hits).
+  \item \textbf{Why Hill Climbing Edges SA at $K=2$ Yet Loses at $K=16$:} On the single-pair $K=2$ landscape (low multi-patch epistasis), greedy Hill Climbing achieves an $8.5\%$ gap ($100\%$ flip recall) because early uphill acceptance in SA is unnecessary when optimizing a single swap. Once multiple interacting patches are moved ($K=16$ and Problem~B in Table~\ref{tab:main_results}), epistatic local traps dominate and SA significantly outperforms Hill Climbing ($p = 0.0187$ and $p = 0.0058$).
+\end{itemize}
+
+\begin{table}[t]
+\centering
+\caption{Exact Optimality Gap and empirical approximation ratio $\hat{\rho}$ against exhaustive brute-force global optimum ($\mathrm{OPT}$ over all $\binom{196}{2}=19{,}110$ swaps) on 50 ImageNet-1K images ($N=196, K=2, Q=2{,}000$, i.e., $10.5\%$ of the feasible space; clean mean margin $-2.594$).}
+\label{tab:k2_gap}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccc}
+\toprule
+Solver ($Q=2{,}000$) & Margin & ASR & Flip Recall & Mean $\hat{\rho}$ ($\uparrow$) & Med $\hat{\rho}$ ($\uparrow$) & Mean Gap ($\downarrow$) & Exact OPT Hit \\
+\midrule
+\textit{Exact Brute-Force $\mathrm{OPT}$} & \textit{$-1.504$} & \textit{$22.0\%$} & \textit{$100.0\%$} & \textit{$1.000$} & \textit{$1.000$} & \textit{$0.0\%$} & \textit{$100.0\%$} \\
+\midrule
+Budgeted Random   & $-1.826$ & $16.0\%$ & $72.7\%$  & $0.710$ & $0.721$ & $29.0\%$ & $2.0\%$ \\
+Hill Climbing     & $\mathbf{-1.589}$ & $\mathbf{22.0\%}$ & $\mathbf{100.0\%}$ & $\mathbf{0.915}$ & $\mathbf{0.983}$ & $\mathbf{8.5\%}$ & $\mathbf{48.0\%}$ \\
+\textbf{SA (Route I)} & $\mathbf{-1.589}$ & $20.0\%$ & $90.9\%$ & $0.907$ & $0.980$ & $9.3\%$ & $\mathbf{48.0\%}$ \\
+\midrule
+PMX Repair GA     & $-1.946$ & $14.0\%$ & $63.6\%$  & $0.600$ & $0.597$ & $40.0\%$ & $0.0\%$ \\
+Sparse GA         & $-1.698$ & $16.0\%$ & $72.7\%$  & $0.808$ & $0.873$ & $19.2\%$ & $34.0\%$ \\
+\textbf{Sparse Memetic GA} & $-1.644$ & $20.0\%$ & $90.9\%$ & $0.881$ & $0.979$ & $11.9\%$ & $46.0\%$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\subsection{Multi-Dimensional Performance: Grid Scalability and \texorpdfstring{$K$-Sweep}{K-Sweep} Sensitivity}
+\label{sec:multidim}
+
+\paragraph{Scalability Across Grid Resolutions ($N \in \{49, 196, 784\}$).}
+To test solver scalability as the combinatorial space grows by $20$ orders of magnitude (from $2.66 \times 10^{25}$ at $N=49$ to $6.43 \times 10^{45}$ at $N=784$), we evaluate all six solvers on 50 images at patch sizes $P \in \{32, 16, 8\}$ (fixing $K=16, Q=2{,}000$; Figure~\ref{fig:scale_ksweep}a and Table~\ref{tab:scalability}). On the finest $28\times 28$ grid ($N=784$), a single SA trajectory diffuses too slowly across $784$ slots within $2{,}000$ steps, allowing \textbf{Sparse Memetic GA to overtake SA in attack success rate ($74.0\%$ vs.\ $68.0\%$) while running $8.8\times$ faster ($1.22\,\text{s}$ vs.\ $10.75\,\text{s}$)}.
+
+\begin{table}[t]
+\centering
+\caption{Scalability benchmark across grid scales $N \in \{49, 196, 784\}$ ($50$ ImageNet images, Problem~A, $K=16, Q=2{,}000$, seed $42$). On the finest grid ($N=784$), Sparse Memetic GA overtakes SA in ASR while remaining nearly $9\times$ faster.}
+\label{tab:scalability}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lccccccccc}
+\toprule
+ & \multicolumn{3}{c}{$N = 49$ ($7\times 7$)} & \multicolumn{3}{c}{$N = 196$ ($14\times 14$)} & \multicolumn{3}{c}{$N = 784$ ($28\times 28$)} \\
+\cmidrule(lr){2-4} \cmidrule(lr){5-7} \cmidrule(lr){8-10}
+Solver & Margin & ASR & Time (s) & Margin & ASR & Time (s) & Margin & ASR & Time (s) \\
+\midrule
+Budgeted Random   & $+0.110$ & $52.0\%$ & $0.58$ & $-1.069$ & $32.0\%$ & $0.61$ & $-0.995$ & $36.0\%$ & $0.73$ \\
+Hill Climbing     & $+2.814$ & $80.0\%$ & $10.27$ & $+1.434$ & $64.0\%$ & $10.47$ & $+1.717$ & $68.0\%$ & $10.73$ \\
+SA                & $\mathbf{+3.060}$ & $\mathbf{80.0\%}$ & $10.32$ & $\mathbf{+1.641}$ & $\mathbf{64.0\%}$ & $10.51$ & $\mathbf{+1.949}$ & $68.0\%$ & $10.75$ \\
+PMX Repair GA     & $+2.576$ & $76.0\%$ & $0.61$ & $+0.819$ & $56.0\%$ & $0.66$ & $+0.968$ & $64.0\%$ & $0.84$ \\
+Sparse GA         & $+2.642$ & $78.0\%$ & $1.00$ & $+1.162$ & $58.0\%$ & $1.03$ & $+1.296$ & $62.0\%$ & $1.23$ \\
+\textbf{Sparse Memetic GA} & $+2.629$ & $\mathbf{80.0\%}$ & $\mathbf{0.99}$ & $+1.385$ & $58.0\%$ & $\mathbf{1.02}$ & $+1.803$ & $\mathbf{74.0\%}$ & $\mathbf{1.22}$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.98\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig3_scalability.png}
+    \caption{Scalability across $N \in \{49, 196, 784\}$ ($K=16, Q=2{,}000$): margin, ASR, and per-image wall-clock time.}
+  \end{subfigure}\\[0.5em]
+  \begin{subfigure}[b]{0.64\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/fig4_k_sweep_asr.png}
+    \caption{Attack success rate across $K \in [0, 32]$ vs.\ Random-$K$ and Same-$K$ Patch Masking controls.}
+  \end{subfigure}
+  \caption{Multi-dimensional performance analysis on 50 ImageNet images. (a) Batched GA runtimes stay near $1\,\text{s}$ across all grid resolutions and Sparse Memetic GA overtakes SA in ASR at $N=784$. (b) Across every displacement budget $K$, worst-case search exposes dramatic fragility hidden by both random shuffling and same-slot gray masking.}
+  \label{fig:scale_ksweep}
+\end{figure}
+
+\paragraph{$K$-Sweep Sensitivity and Controls (Random Shuffling vs.\ Same-$K$ Masking).}
+Figure~\ref{fig:scale_ksweep}(b) sweeps $K \in \{0, 2, 4, 8, 12, 16, 24, 32\}$ on 50 images, contrasting SA and Sparse Memetic GA against two crucial scientific controls: (1)~\emph{Average-Case Random-$K$} (5 random $K$-derangements per image) and (2)~\emph{Same-$K$ Patch Masking} (filling the \emph{exact} $K$ displaced slots discovered by the solver with neutral mean-gray patches). At $K=16$, Random-$K$ fools only $5.8\%$ of images and Same-$K$ Masking fools $27.0\%$, whereas SA reaches $62.0\%$ ($58.0\%$ for Sparse Memetic GA). At $K=32$, Random-$K$ reaches only $12.0\%$ and Masking plateaus at $31.0\%$, whereas SA and Sparse Memetic GA reach \textbf{$84.0\%$} and \textbf{$86.0\%$ ASR}, respectively.
+
+\subsection{Real-World ImageNet Case Studies and Mechanistic Implications}
+Figure~\ref{fig:cases} showcases two real ImageNet-1K failure modes uncovered at the minimal radius $k^* = 2$ (swapping just $2/196 \approx 1\%$ of the image with zero pixel modification):
+\begin{itemize}
+  \item \textbf{\texttt{Border collie} $\to$ \texttt{Appenzeller} (\texttt{s0011605}, Fig.~\ref{fig:cases}a):} Swapping a single jump-bar patch with a background fence patch drops confidence from $75.1\%$ (\texttt{Border collie}) to a wrong \texttt{Appenzeller} prediction ($31.9\%$). Yet a random 2-swap preserves $75.3\%$ accuracy, and masking those \emph{exact} two sensitive slots gray still preserves $71.2\%$ correct classification.
+  \item \textbf{\texttt{reel} $\to$ \texttt{rifle} (\texttt{s0037918}, Fig.~\ref{fig:cases}b):} Swapping two patches along the fishing rod flips a benign \texttt{reel} ($57.9\%$) into a safety-sensitive \texttt{rifle} ($37.1\%$), whereas both random 2-swap ($57.7\%$) and same-slot gray masking ($34.0\%$) remain correct.
+\end{itemize}
+\textbf{Practical Significance:} Because masking the exact same two slots does \emph{not} fool the model while swapping their contents \emph{does}, the failure is strictly caused by \textbf{compositional spatial mismatch}---injecting an alien visual token into a sensitive positional slot $\mathrm{Pos}_i$ that induces spurious long-range self-attention interactions---rather than information loss or pixel corruption. Auditing Vision Transformers exclusively via random patch permutations or occlusion benchmarks severely overestimates their real-world spatial reliability.
+
+\begin{figure}[t]
+  \centering
+  \begin{subfigure}[b]{0.98\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/case_14_s0011605_k2.png}
+    \caption{\texttt{n02106166/s0011605.jpg} ($k^*=2$): \texttt{Border collie} ($75.1\%$) $\to$ \texttt{Appenzeller} ($31.9\%$). Random swap ($75.3\%$) and same-slot masking ($71.2\%$) both remain correct.}
+  \end{subfigure}\\[0.5em]
+  \begin{subfigure}[b]{0.98\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{figures/case_4_s0037918_k2.png}
+    \caption{\texttt{n04067472/s0037918.jpg} ($k^*=2$): \texttt{reel} ($57.9\%$) $\to$ \texttt{rifle} ($37.1\%$). Random swap ($57.7\%$) and same-slot masking ($34.0\%$) both remain correct.}
+  \end{subfigure}
+  \caption{Real-world ImageNet-1K 4-panel mechanistic comparisons at $k^*=2$ ($99\%$ of pixels untouched). Surviving same-$k$ gray masking proves that misclassification arises from active spatial token-position mismatch rather than mere occlusion.}
+  \label{fig:cases}
+\end{figure}
+
+% ============================================================================
+\section{Practical Selection Guide, Limitations, and Conclusion}
+\label{sec:conclusion}
+
+\begin{summarybox}{Practical Solver Selection Takeaway}
+\begin{itemize}
+  \item \textbf{Need the tightest single-image worst-case bound ($N=196$)?} Choose \textbf{Bounded Simulated Annealing} (highest Problem~A margin $+1.443$, $68.0\%$ ASR, lowest Problem~B median $k^*=10$, $98.0\%$ flip rate).
+  \item \textbf{Need high-throughput dataset auditing or fine grids ($N=784$)?} Choose \textbf{Sparse Memetic GA} ($11.5\times$ faster on Problem~A at $1.46\,\text{s}$/img, $7.1\times$ faster on Problem~B at $2.31\,\text{s}$/img, matching SA's $21\%$ $k^*=2$ rate and overtaking SA at $N=784$ with $74.0\%$ vs.\ $68.0\%$ ASR).
+\end{itemize}
+\end{summarybox}
+
+\paragraph{Limitations and Future Directions.}
+Two natural extensions remain for future work: (1)~running $B$ parallel independent SA chains (multi-start batched SA) to unlock GPU throughput for simulated annealing without losing late-stage low-temperature refinement, and (2)~incorporating learned or attention-guided cycle importance scores inside \texttt{sparse\_cycle\_crossover} to accelerate large-grid ($N \ge 784$) search across diverse ViT backbones (e.g., DeiT-Small/Base, Swin, and DINOv2).
+
+\paragraph{Conclusion.}
+We framed worst-case spatial robustness auditing of Vision Transformers as bounded nonlinear $0\text{-}1$ integer programming over the permutation group, proved its strong NP-hardness and inapproximability via QAP reduction, and demonstrated that aligning metaheuristic operators with the sparse disjoint-cycle geometry of $\mathcal{B}_K$ unlocks dramatic gains in both solution quality (median $k^*$: $96 \to 10\text{--}11$) and GPU wall-clock efficiency ($11.5\times$ speedup), exposing severe compositional vulnerabilities on real ImageNet-1K imagery that random shuffling completely conceals.
+
+\bibliographystyle{plain}
+\begin{thebibliography}{9}
+
+\bibitem{dosovitskiy2021vit}
+A.~Dosovitskiy, L.~Beyer, A.~Kolesnikov, D.~Weissenborn, X.~Zhai, T.~Unterthiner, M.~Dehghani, M.~Minderer, G.~Heigold, S.~Gelly, J.~Uszkoreit, and N.~Houlsby.
+\newblock An image is worth 16x16 words: Transformers for image recognition at scale.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2021.
+
+\bibitem{touvron2021deit}
+H.~Touvron, M.~Cord, M.~Douze, F.~Massa, A.~Sablayrolles, and H.~J{\'e}gou.
+\newblock Training data-efficient image transformers \& distillation through attention.
+\newblock In \emph{International Conference on Machine Learning (ICML)}, pages 10347--10357, 2021.
+
+\bibitem{naseer2021intriguing}
+M.~Naseer, K.~Ranasinghe, S.~Khan, M.~Hayat, F.~S. Khan, and M.-H. Yang.
+\newblock Intriguing properties of vision transformers.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, volume~34, pages 23296--23308, 2021.
+
+\bibitem{koopmans1957qap}
+T.~C. Koopmans and M.~Beckmann.
+\newblock Assignment problems and the location of economic activities.
+\newblock \emph{Econometrica}, 25(1):53--76, 1957.
+
+\bibitem{sahni1976qap}
+S.~Sahni and T.~Gonzalez.
+\newblock P-complete approximation problems.
+\newblock \emph{Journal of the ACM (JACM)}, 23(3):555--565, 1976.
+
+\bibitem{carlini2017cw}
+N.~Carlini and D.~Wagner.
+\newblock Towards evaluating the robustness of neural networks.
+\newblock In \emph{IEEE Symposium on Security and Privacy (S\&P)}, pages 39--57, 2017.
+
+\bibitem{kirkpatrick1983sa}
+S.~Kirkpatrick, C.~D. Gelatt, and M.~P. Vecchi.
+\newblock Optimization by simulated annealing.
+\newblock \emph{Science}, 220(4598):671--680, 1983.
+
+\bibitem{goldberg1985pmx}
+D.~E. Goldberg and R.~Lingle.
+\newblock Alleles, loci, and the traveling salesman problem.
+\newblock In \emph{International Conference on Genetic Algorithms and Their Applications}, pages 154--159, 1985.
+
+\bibitem{deng2009imagenet}
+J.~Deng, W.~Dong, R.~Socher, L.-J. Li, K.~Li, and L.~Fei-Fei.
+\newblock ImageNet: A large-scale hierarchical image database.
+\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 248--255, 2009.
+
+\end{thebibliography}
+
+\end{document}
