@@ -314,7 +314,7 @@ To explore $\mathcal{B}_K$ without ever leaving the feasible set or invoking pos
 \end{enumerate}
 
 \subsection{Route I: Bounded Simulated Annealing (SA)}
-Starting from the clean identity permutation $\pi^{(0)} = I$, Bounded SA (Algorithm~\ref{alg:sa}) performs $Q$ single-chain Metropolis steps using the bounded neighborhood above under a geometric cooling schedule $T_t = T_0 (T_{\mathrm{end}}/T_0)^{t/(Q-1)}$ with $T_0 = 1.0$ and $T_{\mathrm{end}} = 0.01$. Improving or equal candidates are always accepted; worsening candidates with scalar fitness drop $\Delta < 0$ are accepted with probability $\exp(\Delta / T_t)$, allowing the chain to escape local optima before freezing into high-margin regions near the end of the budget. To isolate the effect of stochastic uphill acceptance, we also evaluate a greedy \textbf{Hill Climbing} ablation using the exact same three operators (accepting only strict improvements, restarting from $I$ after 100 stagnant steps).
+Starting from the clean identity permutation $\pi^{(0)} = I$, Bounded SA (Algorithm~\ref{alg:sa})~\cite{kirkpatrick1983sa} performs $Q$ single-chain Metropolis steps using the bounded neighborhood above under a geometric cooling schedule $T_t = T_0 (T_{\mathrm{end}}/T_0)^{t/(Q-1)}$ with $T_0 = 1.0$ and $T_{\mathrm{end}} = 0.01$. Improving or equal candidates are always accepted; worsening candidates with scalar fitness drop $\Delta < 0$ are accepted with probability $\exp(\Delta / T_t)$, allowing the chain to escape local optima before freezing into high-margin regions near the end of the budget. To isolate the effect of stochastic uphill acceptance, we also evaluate a greedy \textbf{Hill Climbing} ablation using the exact same three operators (accepting only strict improvements, restarting from $I$ after 100 stagnant steps).
 
 \begin{algorithm}[t]
 \caption{Bounded Simulated Annealing (SA) on 1D Gather Permutations}
@@ -690,7 +690,7 @@ D.~E. Goldberg and R.~Lingle.
 \bibitem{deng2009imagenet}
 J.~Deng, W.~Dong, R.~Socher, L.-J. Li, K.~Li, and L.~Fei-Fei.
 \newblock ImageNet: A large-scale hierarchical image database.
-\newblock In \emph{IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 248--255, 2009.
+\newblock In \emph{IEEE Conference on Computer Vision and Pattern Recognition (CVPR)}, pages 248--255, 2009.
 
 \end{thebibliography}
 
